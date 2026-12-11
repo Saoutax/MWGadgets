@@ -49,7 +49,7 @@ const renameWithRetry = async (from: string, to: string): Promise<void> => {
             if (attempt >= RENAME_ATTEMPTS || !isTransientRenameError(error)) {
                 throw error;
             }
-            await new Promise(resolve => setTimeout(resolve, RENAME_RETRY_DELAY_MS * attempt));
+            await new Promise((resolve) => setTimeout(resolve, RENAME_RETRY_DELAY_MS * attempt));
         }
     }
 };

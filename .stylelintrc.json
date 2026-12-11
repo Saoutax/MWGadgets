@@ -1,16 +1,16 @@
 {
-    "extends": "stylelint-config-standard-scss",
-    "plugins": ["@stylistic/stylelint-plugin"],
-    "rules": {
-        "selector-class-pattern": null,
-        "scss/no-duplicate-mixins": true,
-        "declaration-empty-line-before": [
-            "always",
-            {
-                "except": ["first-nested"],
-                "ignore": ["after-declaration", "inside-single-line-block"]
-            }
-        ],
-        "@stylistic/indentation": 4
-    }
+  "extends": "stylelint-config-standard-scss",
+  "plugins": ["@stylistic/stylelint-plugin"],
+  "rules": {
+    "selector-class-pattern": null,
+    "scss/no-duplicate-mixins": true,
+    "declaration-empty-line-before": [
+      "always",
+      {
+        "except": ["first-nested"],
+        "ignore": ["after-declaration", "inside-single-line-block"]
+      }
+    ],
+    "@stylistic/indentation": 4
+  }
 }

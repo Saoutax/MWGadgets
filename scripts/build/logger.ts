@@ -23,14 +23,14 @@ export const createLogCapture = (sink: CapturedLog[]): Logger => {
     const loggedErrors = new Set<unknown>();
 
     const logger: Logger = {
-        info: message => {
+        info: (message) => {
             sink.push({ level: 'info', message });
         },
-        warn: message => {
+        warn: (message) => {
             logger.hasWarned = true;
             sink.push({ level: 'warn', message });
         },
-        warnOnce: message => {
+        warnOnce: (message) => {
             logger.hasWarned = true;
             if (!seen.has(message)) {
                 seen.add(message);
@@ -44,7 +44,7 @@ export const createLogCapture = (sink: CapturedLog[]): Logger => {
             sink.push({ level: 'error', message });
         },
         // Vite 靠这个判断某个错误是否已经展示过，从而决定要不要再补一次堆栈。
-        hasErrorLogged: error => loggedErrors.has(error),
+        hasErrorLogged: (error) => loggedErrors.has(error),
         hasWarned: false,
         // 输出由本脚本自己组织，不需要 Vite 清屏。
         clearScreen: () => {},

@@ -64,7 +64,7 @@ export const main = async (): Promise<void> => {
         reportGadget(result);
     }
 
-    const failures = results.filter(result => !result.ok);
+    const failures = results.filter((result) => !result.ok);
     if (failures.length > 0) {
         reportFailures(failures);
         // 暂存目录里是半成品，清掉；dist/ 从头到尾没被碰过。

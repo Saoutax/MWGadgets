@@ -1,4 +1,4 @@
-import { Buffer } from 'buffer';
+import { Buffer } from 'node:buffer';
 import { readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import process from 'node:process';
@@ -17,7 +17,7 @@ const getScopes = async () => {
     const entries = await readdir(SRC, { withFileTypes: true });
     const scopes: string[] = [];
 
-    for (const dir of entries.filter(d => d.isDirectory())) {
+    for (const dir of entries.filter((d) => d.isDirectory())) {
         scopes.push(dir.name);
     }
 

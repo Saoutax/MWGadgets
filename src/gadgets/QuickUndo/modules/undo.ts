@@ -1,5 +1,6 @@
 import type { ApiEditResponse, ApiError } from 'types-mediawiki-response';
-import { api, log } from '@/utils';
+import { api } from '@/shared/api';
+import { log } from '@/shared/notifications';
 
 /**
  * 编辑响应与根级错误信封的交集。
@@ -9,7 +10,12 @@ import { api, log } from '@/utils';
  */
 type UndoResponse = ApiEditResponse & { error?: ApiError };
 
-const undo = async (pageid: number, undoid: number, undoafter: number, ignoreabusefilter: boolean = true) => {
+const undo = async (
+    pageid: number,
+    undoid: number,
+    undoafter: number,
+    ignoreabusefilter: boolean = true,
+): Promise<void> => {
     await api
         .postWithToken<UndoResponse>('csrf', {
             action: 'edit',
@@ -19,7 +25,7 @@ const undo = async (pageid: number, undoid: number, undoafter: number, ignoreabu
             summary: '// QuickUndo',
             tags: 'Automation tool',
         })
-        .then(data => {
+        .then((data) => {
             if (data.edit && data.edit.result === 'Success') {
                 if (data.edit.nochange !== undefined) {
                     mw.notify('这次编辑似乎已被撤销。');
@@ -47,7 +53,7 @@ const undo = async (pageid: number, undoid: number, undoafter: number, ignoreabu
                 }
             }
         })
-        .catch(err => {
+        .catch((err) => {
             log.error('QuickUndo', err);
         });
 };

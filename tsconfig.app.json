@@ -1,16 +1,16 @@
 {
-    "extends": "./tsconfig.base.json",
-    "compilerOptions": {
-        "paths": {
-            "@/*": ["./src/*"],
-            "react": ["./node_modules/preact/compat/src/index.d.ts"],
-            "react/jsx-runtime": ["./node_modules/preact/jsx-runtime/src/index.d.ts"],
-            "react-dom": ["./node_modules/preact/compat/src/index.d.ts"],
-            "react-dom/client": ["./node_modules/preact/compat/client.d.ts"]
-        },
-        "jsx": "react-jsx",
-        "jsxImportSource": "preact"
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["./src/*"],
+      "react": ["./node_modules/preact/compat/src/index.d.ts"],
+      "react/jsx-runtime": ["./node_modules/preact/jsx-runtime/src/index.d.ts"],
+      "react-dom": ["./node_modules/preact/compat/src/index.d.ts"],
+      "react-dom/client": ["./node_modules/preact/compat/client.d.ts"]
     },
-    "include": ["src"],
-    "exclude": ["node_modules", "dist"]
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist"]
 }

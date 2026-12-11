@@ -7,7 +7,7 @@ import { undo } from './modules/undo';
         return;
     }
 
-    document.querySelectorAll<HTMLAnchorElement>('.mw-history-undo a').forEach(link => {
+    document.querySelectorAll<HTMLAnchorElement>('.mw-history-undo a').forEach((link) => {
         if (link.href.endsWith('#ipe://quick-edit/')) {
             return;
         }
@@ -21,7 +21,7 @@ import { undo } from './modules/undo';
         quickUndo.textContent = '快速撤销';
         quickUndo.title = '无需确定并忽略过滤器警告';
 
-        quickUndo.addEventListener('click', e => {
+        quickUndo.addEventListener('click', (e) => {
             e.preventDefault();
             void undo(wgArticleId, undoId, undoAfter);
         });

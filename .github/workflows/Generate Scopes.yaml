@@ -1,40 +1,40 @@
 name: 'Generate Scopes'
 
 on:
-    push:
-        branches: ['main']
-        paths:
-            - 'src/gadgets/**'
-    workflow_dispatch:
+  push:
+    branches: ['main']
+    paths:
+      - 'src/gadgets/**'
+  workflow_dispatch:
 
 env:
-    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
 jobs:
-    generate-scopes:
-        name: Generate Conventional Commit Scopes
-        runs-on: ubuntu-latest
-        permissions:
-            contents: write
-        if: ${{ github.actor != 'github-actions[bot]' && github.ref == 'refs/heads/main' }}
-        steps:
-            - name: Checkout repository
-              uses: actions/checkout@v4
-              with:
-                  token: ${{ secrets.GITHUB_TOKEN }}
-                  persist-credentials: true
-                  fetch-depth: 0
+  generate-scopes:
+    name: Generate Conventional Commit Scopes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    if: ${{ github.actor != 'github-actions[bot]' && github.ref == 'refs/heads/main' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          persist-credentials: true
+          fetch-depth: 0
 
-            - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v4
 
-            - name: Set up Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: '22.x'
-                  cache: 'pnpm'
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'pnpm'
 
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
 
-            - name: Run script
-              run: npx tsx ./scripts/generateConventionalCommitsScopes.ts
+      - name: Run script
+        run: npx tsx ./scripts/generateConventionalCommitsScopes.ts

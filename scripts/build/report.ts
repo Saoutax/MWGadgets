@@ -59,9 +59,9 @@ const describeFailure = ({ log, error }: BuildResult): string => {
     const thrown = describeError(error);
     const seen = stripAnsi(thrown);
     const captured = log
-        .filter(entry => entry.level !== 'info')
-        .map(entry => entry.message)
-        .filter(message => !seen.includes(stripAnsi(message)));
+        .filter((entry) => entry.level !== 'info')
+        .map((entry) => entry.message)
+        .filter((message) => !seen.includes(stripAnsi(message)));
 
     return [thrown, ...captured].join('\n');
 };
@@ -117,7 +117,7 @@ export const reportFailures = (failures: BuildResult[]): void => {
  * @param results 全部构建结果
  */
 export const reportSummary = (results: BuildResult[]): void => {
-    const artifacts = results.flatMap(result => result.artifacts);
+    const artifacts = results.flatMap((result) => result.artifacts);
     const totalBytes = artifacts.reduce((sum, artifact) => sum + artifact.bytes, 0);
     const totalMs = results.reduce((sum, result) => sum + result.durationMs, 0);
 

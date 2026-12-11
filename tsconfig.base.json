@@ -1,19 +1,19 @@
 {
-    "compilerOptions": {
-        "module": "ESnext",
-        "moduleResolution": "bundler",
-        "target": "esnext",
-        "types": ["types-mediawiki"],
-        "sourceMap": true,
-        "declaration": true,
-        "declarationMap": true,
-        "composite": true,
-        "noUncheckedIndexedAccess": true,
-        "strict": true,
-        "verbatimModuleSyntax": true,
-        "isolatedModules": true,
-        "noUncheckedSideEffectImports": true,
-        "moduleDetection": "force",
-        "skipLibCheck": true
-    }
+  "compilerOptions": {
+    "module": "ESnext",
+    "moduleResolution": "bundler",
+    "target": "esnext",
+    "types": ["types-mediawiki"],
+    "sourceMap": true,
+    "declaration": true,
+    "declarationMap": true,
+    "composite": true,
+    "noUncheckedIndexedAccess": true,
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "noUncheckedSideEffectImports": true,
+    "moduleDetection": "force",
+    "skipLibCheck": true
+  }
 }

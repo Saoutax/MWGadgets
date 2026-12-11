@@ -115,6 +115,6 @@ const parseAll = (filterClassess: string[]): RequestInfo[] =>
             const $list = findRequestList(self.nextUntil('h2, .mw-heading2').not('h2, .mw-heading2'));
             return $list.length ? parseList($list[0]!, sectionTitle, self[0]!) : null;
         })
-        .filter(info => info !== null);
+        .filter((info) => info !== null);
 
 export { parseAll };

@@ -79,7 +79,7 @@ const scriptBuildOptions = (gadget: Gadget): NonNullable<InlineConfig['build']> 
         output: {
             codeSplitting: false,
             extend: false,
-            assetFileNames: assetInfo => resolveAssetFileName(gadget.name, assetInfo.name),
+            assetFileNames: (assetInfo) => resolveAssetFileName(gadget.name, assetInfo.name),
         },
     },
 });
@@ -98,7 +98,7 @@ const styleBuildOptions = (gadget: Gadget): NonNullable<InlineConfig['build']> =
     rollupOptions: {
         input: gadget.entry,
         output: {
-            assetFileNames: assetInfo => resolveAssetFileName(gadget.name, assetInfo.name),
+            assetFileNames: (assetInfo) => resolveAssetFileName(gadget.name, assetInfo.name),
         },
     },
 });

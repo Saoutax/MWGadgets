@@ -20,9 +20,9 @@ import { createConfig } from './viteConfig';
  * @returns 本次写出的产物及其大小
  */
 const collectArtifacts = async (outDir: string, before: Set<string>): Promise<Artifact[]> => {
-    const written = (await readdir(outDir)).filter(file => !before.has(file)).sort();
+    const written = (await readdir(outDir)).filter((file) => !before.has(file)).sort();
 
-    return Promise.all(written.map(async name => ({ name, bytes: (await stat(join(outDir, name))).size })));
+    return Promise.all(written.map(async (name) => ({ name, bytes: (await stat(join(outDir, name))).size })));
 };
 
 /**
