@@ -1,5 +1,5 @@
 import type { ApiQueryResponse, QueryPage } from 'types-mediawiki-response';
-import { api } from '@/utils';
+import { api } from '@/shared/api';
 
 $(() => {
     const { wgNamespaceNumber, wgIsArticle } = mw.config.get();
@@ -177,7 +177,7 @@ $(() => {
     if (portletLink) {
         const anchor = portletLink.querySelector('a');
         if (anchor) {
-            anchor.addEventListener('click', e => {
+            anchor.addEventListener('click', (e) => {
                 e.preventDefault();
                 void openDialog();
             });

@@ -1,5 +1,7 @@
 import type { ApiEditResponse } from 'types-mediawiki-response';
-import { api, getContent, log } from '@/utils';
+import { api } from '@/shared/api';
+import { log } from '@/shared/notifications';
+import { getContent } from '@/shared/page-content';
 
 const DIALOG_MODULES = ['oojs-ui', 'ext.gadget.libOOUIDialog'];
 const CONFIRM_TITLE = '清理预加载';
@@ -43,14 +45,14 @@ const CONFIRM_MESSAGE = '确定要移除该页面的全部预加载模板吗？�
             .then(() => {
                 log.info('清理');
             })
-            .catch(error => {
+            .catch((error) => {
                 log.error('CleanPreload', error);
             });
     };
 
     mw.util
         .addPortletLink('p-cactions', '#', '清理预加载', 'clear-preload', '清理预加载', 'l')
-        ?.addEventListener('click', e => {
+        ?.addEventListener('click', (e) => {
             e.preventDefault();
             void clearPreload();
         });
