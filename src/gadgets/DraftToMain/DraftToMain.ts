@@ -1,5 +1,6 @@
 import type { ApiMoveResponse } from 'types-mediawiki-response';
-import { api, log } from '@/utils';
+import { api } from '@/shared/api';
+import { log } from '@/shared/notifications';
 
 (() => {
     const { wgPageName, wgNamespaceNumber } = mw.config.get();
@@ -25,14 +26,14 @@ import { api, log } from '@/utils';
             .then(() => {
                 log.info('移动');
             })
-            .catch(error => {
+            .catch((error) => {
                 log.error('DraftToMain', error);
             });
     };
 
     mw.util
         .addPortletLink('p-cactions', '#', '快速转正', 'move-to-main', '快速转正', 'q')
-        ?.addEventListener('click', e => {
+        ?.addEventListener('click', (e) => {
             e.preventDefault();
             void moveToMain();
         });

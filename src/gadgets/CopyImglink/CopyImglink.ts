@@ -1,4 +1,4 @@
-import { log } from '@/utils';
+import { log } from '@/shared/notifications';
 import { domURL } from './modules/dom';
 import { sourceURL } from './modules/source';
 
@@ -32,7 +32,7 @@ import { sourceURL } from './modules/source';
 
     mw.util
         .addPortletLink('p-cactions', '#', '复制图片外链', 'CopyImglink', '复制图片外链')
-        ?.addEventListener('click', e => {
+        ?.addEventListener('click', (e) => {
             e.preventDefault();
             void copyImglink();
         });

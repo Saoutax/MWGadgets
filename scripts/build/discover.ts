@@ -20,8 +20,8 @@ const ENTRY_EXTENSIONS = ['ts', 'tsx', 'js', 'jsx', 'scss', 'css'] as const;
 const listGadgetNames = async (): Promise<string[]> => {
     const entries = await readdir(GADGETS_ROOT, { withFileTypes: true });
     return entries
-        .filter(entry => entry.isDirectory())
-        .map(entry => entry.name)
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
         .sort();
 };
 
@@ -41,7 +41,7 @@ export const resolveGadgets = async (): Promise<ResolvedGadgets> => {
         const files = new Set(await readdir(dir));
         // 不能依赖 readdir 的返回顺序：一旦某目录同时存在 X.ts 与 X.scss，
         // 就会随文件系统顺序挑中不同文件，构建结果变得不确定。
-        const entry = ENTRY_EXTENSIONS.map(ext => `${name}.${ext}`).find(candidate => files.has(candidate));
+        const entry = ENTRY_EXTENSIONS.map((ext) => `${name}.${ext}`).find((candidate) => files.has(candidate));
 
         if (!entry) {
             problems.push(`${name}: 未找到入口文件，期望 ${name}.{${ENTRY_EXTENSIONS.join('|')}}`);

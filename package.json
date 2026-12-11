@@ -1,54 +1,55 @@
 {
-    "name": "mwgadgets",
-    "description": "MediaWiki Gadgets",
-    "keywords": [
-        "mediawiki"
-    ],
-    "bugs": {
-        "url": "https://github.com/Saoutax/MWGadgets/issues"
-    },
-    "license": "MIT",
-    "author": "Saoutax",
-    "repository": {
-        "type": "git",
-        "url": "git+https://github.com/Saoutax/MWGadgets.git"
-    },
-    "type": "module",
-    "scripts": {
-        "build": "tsx ./scripts/build/index.ts",
-        "fmt": "oxfmt",
-        "lint": "pnpm run lint:js && pnpm run lint:css",
-        "lint:css": "stylelint src/**/*.css src/**/*.scss",
-        "lint:css:fix": "stylelint src/**/*.css src/**/*.scss --fix",
-        "lint:fix": "pnpm run lint:js:fix && pnpm run lint:css:fix",
-        "lint:js": "oxlint",
-        "lint:js:fix": "oxlint --fix"
-    },
-    "dependencies": {
-        "buffer": "^6.0.3",
-        "octokit": "^5.0.5",
-        "ooui-react": "^1.0.1",
-        "preact": "^10.29.2",
-        "sass-embedded": "^1.100.0",
-        "tsx": "^4.23.15",
-        "typescript": "^6.0.3",
-        "vite": "^8.0.16",
-        "vite-plugin-lib-inject-css": "^2.2.2"
-    },
-    "devDependencies": {
-        "@stylistic/stylelint-plugin": "^5.2.0",
-        "@types/jquery": "^4.0.1",
-        "@types/node": "^25.9.3",
-        "@types/oojs": "^7.0.7",
-        "@types/oojs-ui": "^0.46.4",
-        "oxfmt": "^0.68.0",
-        "oxlint": "^1.85.0",
-        "oxlint-tsgolint": "^7.0.2003",
-        "stylelint": "^17.13.0",
-        "stylelint-config-standard-scss": "^17.0.0",
-        "stylelint-scss": "^7.2.0",
-        "types-mediawiki": "^2.1.0",
-        "types-mediawiki-response": "^1.1.1"
-    },
-    "packageManager": "pnpm@11.8.0"
+  "name": "mwgadgets",
+  "description": "MediaWiki Gadgets",
+  "keywords": [
+    "mediawiki"
+  ],
+  "bugs": {
+    "url": "https://github.com/Saoutax/MWGadgets/issues"
+  },
+  "license": "MIT",
+  "author": "Saoutax",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Saoutax/MWGadgets.git"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "tsx ./scripts/build/index.ts",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "pnpm run lint:js && pnpm run lint:css",
+    "lint:css": "stylelint src/**/*.css src/**/*.scss",
+    "lint:css:fix": "stylelint src/**/*.css src/**/*.scss --fix",
+    "lint:fix": "pnpm run lint:js:fix && pnpm run lint:css:fix",
+    "lint:js": "oxlint",
+    "lint:js:fix": "oxlint --fix"
+  },
+  "dependencies": {
+    "buffer": "^6.0.3",
+    "octokit": "^5.0.5",
+    "ooui-react": "^1.0.1",
+    "preact": "^10.29.2",
+    "sass-embedded": "^1.100.0",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.16",
+    "vite-plugin-lib-inject-css": "^2.2.2"
+  },
+  "devDependencies": {
+    "@stylistic/stylelint-plugin": "^5.2.0",
+    "@types/jquery": "^4.0.1",
+    "@types/node": "^26.6.11",
+    "@types/oojs": "^7.0.7",
+    "@types/oojs-ui": "^0.46.4",
+    "oxfmt": "^0.68.0",
+    "oxlint": "^1.85.0",
+    "oxlint-tsgolint": "^7.0.2003",
+    "stylelint": "^17.13.0",
+    "stylelint-config-standard-scss": "^17.0.0",
+    "stylelint-scss": "^7.2.0",
+    "types-mediawiki": "^2.1.0",
+    "types-mediawiki-response": "^1.1.1"
+  },
+  "packageManager": "pnpm@11.8.0"
 }

@@ -15,7 +15,7 @@
             case 'techedit':
                 return ' [Techeditor]';
             case 'extendedconfirmed':
-                return ' [Eextendedconfirmed]';
+                return ' [Extendedconfirmed]';
             case 'autoconfirmed':
                 return ' [Autoconfirmed]';
             default:

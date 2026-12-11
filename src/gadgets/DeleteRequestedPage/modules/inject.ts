@@ -57,7 +57,7 @@ const injectButtons = (): void => {
                     button.removeClass('lr-drp-running');
                 }
             };
-            button.text(wgULS('删除', '刪除')).on('click', event => {
+            button.text(wgULS('删除', '刪除')).on('click', (event) => {
                 event.preventDefault();
                 event.stopPropagation();
                 void requestDelete();
