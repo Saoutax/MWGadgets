@@ -1,5 +1,5 @@
 import type { ApiEditResponse, ApiParseResponse } from 'types-mediawiki-response';
-import { api } from '@/utils';
+import { api } from '@/shared/api';
 import { edit, editAll, link } from './modules/icon';
 import { msg } from './modules/message';
 import './modules/styles.scss';
@@ -15,18 +15,18 @@ $(() => {
         decodeURI($(element).attr('href')!.substring(1)).replace(/%2F/g, '/');
 
     const getWikitext = (title: string): Promise<string> =>
-        new Promise(resolve => {
+        new Promise((resolve) => {
             api.get<ApiParseResponse>({
                 action: 'parse',
                 page: title,
                 redirects: true,
                 prop: 'wikitext',
             })
-                .done(data => {
+                .done((data) => {
                     // formatversion=2 下 parse.wikitext 就是纯字符串，不再多取一层 ['*']
                     resolve(data.parse.wikitext ?? '');
                 })
-                .fail(error => {
+                .fail((error) => {
                     resolve(error);
                 });
         });
@@ -34,7 +34,7 @@ $(() => {
     const linksList = (): Record<string, number> => {
         const list = new Map<string, number>();
 
-        document.querySelectorAll<HTMLLinkElement>('.mw-disambig').forEach(element => {
+        document.querySelectorAll<HTMLLinkElement>('.mw-disambig').forEach((element) => {
             const title = getLinkTitle(element);
             list.set(title, (list.get(title) || 0) + 1);
         });
@@ -86,8 +86,8 @@ $(() => {
             const senses = await getWikitext(title);
             const senseList = senses
                 .split('\n')
-                .map(sense => sense.substring(0, sense.indexOf('——')))
-                .map(sense => {
+                .map((sense) => sense.substring(0, sense.indexOf('——')))
+                .map((sense) => {
                     if (sense.match(/\[\[/g) && !sense.match(/\[\[File:/gi)) {
                         return sense.split('[[')[1]?.split(']]')[0];
                     } else if (sense.match(/\{\{(dis|dl)\|/gi)) {
@@ -98,7 +98,7 @@ $(() => {
                     return undefined;
                 })
                 .filter((sense): sense is string => sense !== undefined && sense !== null)
-                .map(sense => sense.split('|')[0]);
+                .map((sense) => sense.split('|')[0]);
 
             $(`#${titleId} ul`).empty();
             if (!senseList[0]) {
@@ -133,7 +133,7 @@ $(() => {
                             send(msg.edited);
                             window.location.reload();
                         })
-                        .fail(error => {
+                        .fail((error) => {
                             send(`${msg.editFailed}（${error}）`);
                         });
                 };

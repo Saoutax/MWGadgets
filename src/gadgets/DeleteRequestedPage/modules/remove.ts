@@ -1,5 +1,5 @@
 import type { ApiBcErrorResponse, ApiDeleteResponse } from 'types-mediawiki-response';
-import { api } from '@/utils';
+import { api } from '@/shared/api';
 import type { DeletableRequestInfo } from './types';
 
 /**
@@ -59,7 +59,9 @@ const buildBoardLink = (sectionTitle: string, isCommons: boolean): string =>
 const runDeletion = async (info: DeletableRequestInfo): Promise<boolean> => {
     const isCommons = info.title.startsWith('cm:');
     const target = isCommons ? info.title.slice('cm:'.length) : info.title;
-    const reasonText = [info.reason, info.detail].filter(value => typeof value === 'string' && value !== '').join('：');
+    const reasonText = [info.reason, info.detail]
+        .filter((value) => typeof value === 'string' && value !== '')
+        .join('：');
     // 弹窗里展示纯文本理由；实际写进删除日志的摘要额外前置一条链回本讨论串的内链。
     const summary = `${buildBoardLink(info.sectionTitle, isCommons)}：${reasonText}`;
     const siteLabel = isCommons ? '共享站' : '';

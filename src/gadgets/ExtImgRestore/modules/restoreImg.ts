@@ -16,7 +16,7 @@ const sanitizeUrl = (value: string): string => {
     return '';
 };
 
-const restoreImg = ($el: JQuery<HTMLElement>, src: string, style: string, isLink: boolean) => {
+const restoreImg = ($el: JQuery<HTMLElement>, src: string, style: string, isLink: boolean): void => {
     const safeSrc = sanitizeUrl(src);
     const img = new Image();
     img.onload = function () {

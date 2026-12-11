@@ -1,5 +1,6 @@
 import type { ApiEditResponse } from 'types-mediawiki-response';
-import { api, log } from '@/utils';
+import { api } from '@/shared/api';
+import { log } from '@/shared/notifications';
 
 (() => {
     const { wgNamespaceNumber, wgRevisionId, wgArticleId, wgIsArticle, wgUserName, wgRelevantUserName, wgPageName } =
@@ -26,14 +27,14 @@ import { api, log } from '@/utils';
             .then(() => {
                 log.info('清理');
             })
-            .catch(error => {
+            .catch((error) => {
                 log.error('CleanUserpage', error);
             });
     };
 
     mw.util
         .addPortletLink('p-cactions', '#', '清空页面', 'clear-userpage', '清空页面', 'r')
-        ?.addEventListener('click', e => {
+        ?.addEventListener('click', (e) => {
             e.preventDefault();
             void clearUserpage();
         });

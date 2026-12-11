@@ -1,4 +1,4 @@
-import { getContent } from '@/utils';
+import { getContent } from '@/shared/page-content';
 import { extractImgStyle } from './modules/extractImgStyle';
 import { restoreImg } from './modules/restoreImg';
 
@@ -10,7 +10,7 @@ void (async () => {
         return;
     }
 
-    await getContent().then(content => {
+    await getContent().then((content) => {
         $brokenImages.each((index, element) => {
             const $this = $(element);
             const isLink = $this.is('a');
