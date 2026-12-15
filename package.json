@@ -15,7 +15,7 @@
   },
   "type": "module",
   "scripts": {
-    "build": "pnpm typecheck && node --import tsx scripts/cli.ts build",
+    "build": "tsc --build --noEmit && node --import tsx scripts/cli.ts build",
     "check:boundaries": "node --import tsx scripts/cli.ts boundaries",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
