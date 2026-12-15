@@ -7,8 +7,19 @@ const DIALOG_MODULES = ['oojs-ui', 'ext.gadget.libOOUIDialog'];
 const CONFIRM_TITLE = '清理预加载';
 const CONFIRM_MESSAGE = '确定要移除该页面的全部预加载模板吗？此操作会无差别移除页面内所有注释。';
 
+const stripComments = (source: string): string => {
+    let result = source;
+    let previous: string;
+    do {
+        previous = result;
+        result = result.replaceAll(/<!--[\s\S]*?-->/g, '');
+    } while (result !== previous);
+    return result;
+};
+
 (() => {
-    const { wgNamespaceNumber, wgRevisionId, wgArticleId, wgIsArticle, wgPageName } = mw.config.get();
+    const { wgNamespaceNumber, wgRevisionId, wgArticleId, wgIsArticle, wgPageName } =
+        mw.config.get();
 
     if (wgNamespaceNumber !== 0 || (wgRevisionId === 0 && wgArticleId === 0) || !wgIsArticle) {
         return;
@@ -31,8 +42,8 @@ const CONFIRM_MESSAGE = '确定要移除该页面的全部预加载模板吗？�
             return;
         }
 
-        const content = await getContent(),
-            text = content.replace(/<!--[\s\S]*?-->/g, '');
+        const content = await getContent();
+        const text = stripComments(content);
         await api
             .postWithToken<ApiEditResponse>('csrf', {
                 action: 'edit',
@@ -45,14 +56,14 @@ const CONFIRM_MESSAGE = '确定要移除该页面的全部预加载模板吗？�
             .then(() => {
                 log.info('清理');
             })
-            .catch((error) => {
+            .catch(error => {
                 log.error('CleanPreload', error);
             });
     };
 
     mw.util
         .addPortletLink('p-cactions', '#', '清理预加载', 'clear-preload', '清理预加载', 'l')
-        ?.addEventListener('click', (e) => {
+        ?.addEventListener('click', e => {
             e.preventDefault();
             void clearPreload();
         });

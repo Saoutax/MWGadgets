@@ -22,7 +22,9 @@ const crossesBoundary = (filename: string, specifier: string, root: string): boo
 };
 
 const checkBoundaries = async (root: string): Promise<string[]> => {
-    const paths = (await readdir(root, { recursive: true })).sort().filter((file) => /\.tsx?$/.test(file));
+    const paths = (await readdir(root, { recursive: true }))
+        .toSorted()
+        .filter(file => /\.tsx?$/.test(file));
     const problems: string[] = [];
 
     for (const file of paths) {
@@ -30,7 +32,9 @@ const checkBoundaries = async (root: string): Promise<string[]> => {
         const source = await readFile(filename, 'utf8');
         for (const { fileName } of preProcessFile(source, true, true).importedFiles) {
             if (crossesBoundary(filename, fileName, root)) {
-                problems.push(`${file}: Cannot import a private module from another gadget: ${fileName}`);
+                problems.push(
+                    `${file}: Cannot import a private module from another gadget: ${fileName}`,
+                );
             }
         }
     }

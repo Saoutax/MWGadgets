@@ -3,7 +3,10 @@ import { libInjectCss } from 'vite-plugin-lib-inject-css';
 import { expectedArtifacts, type Gadget } from '../gadgets';
 import type { Project } from '../project';
 
-type Artifact = { name: string; content: string | Uint8Array };
+interface Artifact {
+    name: string;
+    content: string | Uint8Array;
+}
 type BuildOptions = NonNullable<InlineConfig['build']>;
 
 const validateArtifacts = (gadget: Gadget, artifacts: readonly Artifact[]): void => {
@@ -12,8 +15,10 @@ const validateArtifacts = (gadget: Gadget, artifacts: readonly Artifact[]): void
     if (names.size !== artifacts.length) {
         throw new Error(`${gadget.name}: Duplicate artifact names.`);
     }
-    if (names.size !== expected.length || expected.some((name) => !names.has(name))) {
-        throw new Error(`${gadget.name}: Expected ${expected.join(', ')}; got ${[...names].join(', ') || 'no files'}.`);
+    if (names.size !== expected.length || expected.some(name => !names.has(name))) {
+        throw new Error(
+            `${gadget.name}: Expected ${expected.join(', ')}; got ${[...names].join(', ') || 'no files'}.`,
+        );
     }
     if (artifacts.some(({ content }) => content.length === 0)) {
         throw new Error(`${gadget.name}: An artifact is empty.`);
@@ -60,7 +65,7 @@ const bundleGadget = async (project: Project, gadget: Gadget): Promise<Artifact[
     if (bundles.length !== 1 || !bundles[0] || !('output' in bundles[0])) {
         throw new Error(`${gadget.name}: Expected a single Vite output bundle.`);
     }
-    const artifacts = bundles[0].output.map<Artifact>((output) => ({
+    const artifacts = bundles[0].output.map<Artifact>(output => ({
         name: output.fileName,
         content: output.type === 'asset' ? output.source : output.code,
     }));

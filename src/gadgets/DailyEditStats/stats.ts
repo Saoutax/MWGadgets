@@ -8,8 +8,11 @@ import type { DailyStat, HeatmapLevel, MonthlyStat, SummaryMetrics, TableSortKey
  * @param countByDate 日期到编辑次数的映射（需包含 `displayDates[0]` 的前一天）
  * @returns 按日期升序排列的每日统计数组
  */
-const buildDailyStats = (displayDates: string[], countByDate: Record<string, number>): DailyStat[] =>
-    displayDates.map((date) => {
+const buildDailyStats = (
+    displayDates: string[],
+    countByDate: Record<string, number>,
+): DailyStat[] =>
+    displayDates.map(date => {
         const count = countByDate[date] ?? 0;
         const prevDate = addDays(date, -1);
         const prevCount = countByDate[prevDate] ?? 0;
@@ -132,16 +135,19 @@ const formatDeltaRate = (deltaRate: number | null, delta: number): string => {
  * @returns 排序后的新数组
  */
 const sortDailyStats = (stats: DailyStat[], sortKey: TableSortKey): DailyStat[] => {
-    const copy = [...stats];
     switch (sortKey) {
         case 'date-desc':
-            return copy.sort((a, b) => b.date.localeCompare(a.date));
+            return stats.toSorted((a, b) => b.date.localeCompare(a.date));
         case 'date-asc':
-            return copy.sort((a, b) => a.date.localeCompare(b.date));
+            return stats.toSorted((a, b) => a.date.localeCompare(b.date));
         case 'count-desc':
-            return copy.sort((a, b) => b.count - a.count || b.date.localeCompare(a.date));
+            return stats.toSorted((a, b) => b.count - a.count || b.date.localeCompare(a.date));
         case 'delta-desc':
-            return copy.sort((a, b) => b.delta - a.delta || b.date.localeCompare(a.date));
+            return stats.toSorted((a, b) => b.delta - a.delta || b.date.localeCompare(a.date));
+        default: {
+            const neverKey: never = sortKey;
+            return neverKey;
+        }
     }
 };
 

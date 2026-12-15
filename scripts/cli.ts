@@ -13,7 +13,9 @@ try {
             const { buildProject } = await import('./build/build');
             const { gadgets, artifacts } = await buildProject(project);
             const seconds = ((performance.now() - started) / 1000).toFixed(1);
-            console.log(`Built ${gadgets} gadgets; wrote ${artifacts} files to dist/ (${seconds} s).`);
+            console.log(
+                `Built ${gadgets} gadgets; wrote ${artifacts} files to dist/ (${seconds} s).`,
+            );
             break;
         }
         case 'boundaries': {

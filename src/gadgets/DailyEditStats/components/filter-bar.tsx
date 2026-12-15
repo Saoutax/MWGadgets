@@ -1,6 +1,6 @@
 import type { FunctionalComponent, TargetedEvent, TargetedSubmitEvent } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { MIN_CUSTOM_DATE, isValidDateKey } from '../date';
+import { isValidDateKey, MIN_CUSTOM_DATE } from '../date';
 import type { DateRange, NamespaceOption, PresetRange, RangeSelection } from '../types';
 
 /** 筛选控制条属性。 */
@@ -31,7 +31,7 @@ interface FilterBarProps {
     onApplyCustomRange: (range: DateRange) => void;
 }
 
-const PRESET_OPTIONS: readonly { days: PresetRange; label: string }[] = [
+const PRESET_OPTIONS: ReadonlyArray<{ days: PresetRange; label: string }> = [
     { days: 7, label: '近 7 天' },
     { days: 30, label: '近 30 天' },
     { days: 90, label: '近 90 天' },
@@ -122,11 +122,15 @@ const FilterBar: FunctionalComponent<FilterBarProps> = ({
                             value={userInput}
                             placeholder="输入维基用户名"
                             autoComplete="off"
-                            onInput={(event) => {
+                            onInput={event => {
                                 setUserInput(event.currentTarget.value);
                             }}
                         />
-                        <button type="submit" class="des-btn des-btn--primary" disabled={loading || !userInput.trim()}>
+                        <button
+                            type="submit"
+                            class="des-btn des-btn--primary"
+                            disabled={loading || !userInput.trim()}
+                        >
                             查询
                         </button>
                     </div>
@@ -143,7 +147,7 @@ const FilterBar: FunctionalComponent<FilterBarProps> = ({
                         disabled={loading}
                         onChange={handleNamespaceChange}
                     >
-                        {namespaceOptions.map((option) => (
+                        {namespaceOptions.map(option => (
                             <option key={option.id} value={option.id}>
                                 {option.label}
                             </option>
@@ -155,7 +159,7 @@ const FilterBar: FunctionalComponent<FilterBarProps> = ({
             <div class="des-range-row">
                 <span class="des-field-label">时间范围</span>
                 <div class="des-preset-group" role="group" aria-label="预设时间范围">
-                    {PRESET_OPTIONS.map((option) => {
+                    {PRESET_OPTIONS.map(option => {
                         const active = !customOpen && rangeSelection === option.days;
                         return (
                             <button
@@ -195,7 +199,7 @@ const FilterBar: FunctionalComponent<FilterBarProps> = ({
                         aria-expanded={customOpen}
                         disabled={loading}
                         onClick={() => {
-                            setCustomOpen((prev) => !prev);
+                            setCustomOpen(prev => !prev);
                             setRangeError(null);
                         }}
                     >
@@ -215,7 +219,7 @@ const FilterBar: FunctionalComponent<FilterBarProps> = ({
                                 value={customStart}
                                 min={MIN_CUSTOM_DATE}
                                 max={todayKey}
-                                onInput={(event) => {
+                                onInput={event => {
                                     setCustomStart(event.currentTarget.value);
                                 }}
                             />
@@ -231,7 +235,7 @@ const FilterBar: FunctionalComponent<FilterBarProps> = ({
                                 value={customEnd}
                                 min={MIN_CUSTOM_DATE}
                                 max={todayKey}
-                                onInput={(event) => {
+                                onInput={event => {
                                     setCustomEnd(event.currentTarget.value);
                                 }}
                             />

@@ -1,14 +1,27 @@
 import type { FunctionalComponent } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { fetchAllTimeCounts, fetchDailyCounts, getNamespaceOptions, isAbortError, resolveUsername } from '../api';
+import {
+    fetchAllTimeCounts,
+    fetchDailyCounts,
+    getNamespaceOptions,
+    isAbortError,
+    resolveUsername,
+} from '../api';
 import { enumerateDates, getPresetDateRange, getTodayKey } from '../date';
 import { buildDailyStats, computeSummary } from '../stats';
-import type { ChartViewMode, DailyStat, DateRange, FetchProgress, PresetRange, RangeSelection } from '../types';
-import { BarChartView } from './BarChartView';
-import { DailyTable } from './DailyTable';
-import { FilterBar } from './FilterBar';
-import { HeatmapView } from './HeatmapView';
-import { SummaryCards } from './SummaryCards';
+import type {
+    ChartViewMode,
+    DailyStat,
+    DateRange,
+    FetchProgress,
+    PresetRange,
+    RangeSelection,
+} from '../types';
+import { BarChartView } from './bar-chart-view';
+import { DailyTable } from './daily-table';
+import { FilterBar } from './filter-bar';
+import { HeatmapView } from './heatmap-view';
+import { SummaryCards } from './summary-cards';
 
 /** 统计主弹窗组件属性。 */
 interface StatsDialogProps {
@@ -70,7 +83,11 @@ const isOutsideDialog = (event: PointerEvent, dialog: HTMLDialogElement): boolea
     );
 };
 
-const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relevantUser, openSignal }) => {
+const StatsDialog: FunctionalComponent<StatsDialogProps> = ({
+    currentUser,
+    relevantUser,
+    openSignal,
+}) => {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const chartRef = useRef<HTMLElement>(null);
     const chartSizeRef = useRef<DOMRect | null>(null);
@@ -103,7 +120,10 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
     const stats = result?.stats ?? [];
     const lastMeta = result?.meta;
     const viewMode = preferredView ?? (stats.length <= 30 ? 'bar' : 'heatmap');
-    const summary = useMemo(() => result && computeSummary(result.stats, result.query.todayKey), [result]);
+    const summary = useMemo(
+        () => result && computeSummary(result.stats, result.query.todayKey),
+        [result],
+    );
 
     // 只在图表内容变化时过渡到新高度，避免明细表随两种图表的高度差突然跳动。
     useLayoutEffect(() => {
@@ -121,15 +141,18 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
         ) {
             return undefined;
         }
-        const animation = chart.animate([{ height: `${previous.height}px` }, { height: `${next.height}px` }], {
-            duration: 180,
-            easing: 'ease-out',
-        });
+        const animation = chart.animate(
+            [{ height: `${previous.height}px` }, { height: `${next.height}px` }],
+            {
+                duration: 180,
+                easing: 'ease-out',
+            },
+        );
         return () => animation.cancel();
     }, [result, showResult, viewMode]);
 
     const contributionsUrl = useMemo(() => {
-        if (typeof mw !== 'undefined' && mw.util && typeof mw.util.getUrl === 'function') {
+        if (typeof mw !== 'undefined' && typeof mw.util?.getUrl === 'function') {
             return mw.util.getUrl(`Special:Contributions/${resolvedUser}`);
         }
         return `#`;
@@ -198,9 +221,11 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
 
     const handleSubmitUsername = (username: string): void => submitQuery({ username });
     const handleChangeNamespace = (namespaceId: string): void => submitQuery({ namespaceId });
-    const handleSelectPreset = (rangeSelection: PresetRange): void => submitQuery({ rangeSelection });
+    const handleSelectPreset = (rangeSelection: PresetRange): void =>
+        submitQuery({ rangeSelection });
     const handleSelectAllTime = (): void => submitQuery({ rangeSelection: 'all' });
-    const handleApplyCustomRange = (dateRange: DateRange): void => submitQuery({ rangeSelection: 'custom', dateRange });
+    const handleApplyCustomRange = (dateRange: DateRange): void =>
+        submitQuery({ rangeSelection: 'custom', dateRange });
     const handleForceRefresh = (): void => submitQuery({ forceRefresh: true });
 
     // 每次点击工具栏入口时打开原生模态弹窗，并同步最新本地日期
@@ -228,7 +253,11 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
 
         const run = async (): Promise<void> => {
             try {
-                const canonicalName = await resolveUsername(request.username, currentUser, controller.signal);
+                const canonicalName = await resolveUsername(
+                    request.username,
+                    currentUser,
+                    controller.signal,
+                );
 
                 let counts: Record<string, number>;
                 let resolvedRange: DateRange;
@@ -241,7 +270,7 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
                         todayKey: request.todayKey,
                         forceRefresh: request.forceRefresh,
                         signal: controller.signal,
-                        onProgress: (nextProgress) => {
+                        onProgress: nextProgress => {
                             setProgress(nextProgress);
                         },
                     });
@@ -261,7 +290,7 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
                         todayKey: request.todayKey,
                         forceRefresh: request.forceRefresh,
                         signal: controller.signal,
-                        onProgress: (nextProgress) => {
+                        onProgress: nextProgress => {
                             setProgress(nextProgress);
                         },
                     });
@@ -284,7 +313,7 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
                     meta,
                 });
                 setRequest(null);
-                setSelectedDate((prev) =>
+                setSelectedDate(prev =>
                     prev && prev >= resolvedRange.start && prev <= resolvedRange.end ? prev : null,
                 );
             } catch (error: unknown) {
@@ -401,7 +430,11 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
 
                 <div class="des-result-area">
                     {loading && (
-                        <div class="des-status-banner des-status-banner--loading" role="status" aria-live="polite">
+                        <div
+                            class="des-status-banner des-status-banner--loading"
+                            role="status"
+                            aria-live="polite"
+                        >
                             <span class="des-spinner" aria-hidden="true" />
                             <span class="des-status-text">
                                 {loadingLabel}
@@ -412,7 +445,11 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
                                     ? ` · 复用缓存 ${progress.cachedDays.toLocaleString()} 天`
                                     : ''}
                             </span>
-                            <button type="button" class="des-btn des-btn--subtle" onClick={handleCancelFetch}>
+                            <button
+                                type="button"
+                                class="des-btn des-btn--subtle"
+                                onClick={handleCancelFetch}
+                            >
                                 取消
                             </button>
                         </div>
@@ -421,23 +458,40 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
                     {errorMessage && (
                         <div class="des-status-banner des-status-banner--error" role="alert">
                             <span class="des-status-text">{errorMessage}</span>
-                            <button type="button" class="des-btn des-btn--subtle" onClick={handleForceRefresh}>
+                            <button
+                                type="button"
+                                class="des-btn des-btn--subtle"
+                                onClick={handleForceRefresh}
+                            >
                                 重试
                             </button>
                         </div>
                     )}
 
                     {result && summary && (
-                        <div class="des-results" hidden={!showResult} inert={loading} aria-busy={loading}>
+                        <div
+                            class="des-results"
+                            hidden={!showResult}
+                            inert={loading}
+                            aria-busy={loading}
+                        >
                             <SummaryCards
                                 summary={summary}
                                 isAllTime={result.query.rangeSelection === 'all'}
                                 onSelectDate={setSelectedDate}
                             />
 
-                            <section ref={chartRef} class="des-chart-section" aria-label="趋势可视化">
+                            <section
+                                ref={chartRef}
+                                class="des-chart-section"
+                                aria-label="趋势可视化"
+                            >
                                 <div class="des-chart-header">
-                                    <div class="des-segmented" role="group" aria-label="图表视图切换">
+                                    <div
+                                        class="des-segmented"
+                                        role="group"
+                                        aria-label="图表视图切换"
+                                    >
                                         <button
                                             type="button"
                                             class={`des-segmented-btn ${viewMode === 'heatmap' ? 'des-segmented-btn--active' : ''}`}
@@ -501,7 +555,9 @@ const StatsDialog: FunctionalComponent<StatsDialogProps> = ({ currentUser, relev
             </div>
 
             <footer class="des-footer">
-                <span>数据来源：MediaWiki 用户贡献接口（按本地时区自然日统计，不含已删除编辑）</span>
+                <span>
+                    数据来源：MediaWiki 用户贡献接口（按本地时区自然日统计，不含已删除编辑）
+                </span>
             </footer>
         </dialog>
     );

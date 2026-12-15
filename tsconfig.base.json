@@ -1,19 +1,11 @@
 {
+  "extends": "@saoutax/config/tsconfig",
   "compilerOptions": {
-    "module": "ESnext",
-    "moduleResolution": "bundler",
-    "target": "esnext",
-    "types": ["types-mediawiki"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
     "sourceMap": true,
     "declaration": true,
     "declarationMap": true,
-    "composite": true,
-    "noUncheckedIndexedAccess": true,
-    "strict": true,
-    "verbatimModuleSyntax": true,
-    "isolatedModules": true,
-    "noUncheckedSideEffectImports": true,
-    "moduleDetection": "force",
-    "skipLibCheck": true
+    "composite": true
   }
 }

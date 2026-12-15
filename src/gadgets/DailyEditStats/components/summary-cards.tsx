@@ -29,8 +29,14 @@ const getDeltaTone = (delta: number): 'up' | 'down' | 'flat' => {
     return 'flat';
 };
 
-const SummaryCards: FunctionalComponent<SummaryCardsProps> = ({ summary, isAllTime = false, onSelectDate }) => {
-    const latestTitle = summary.latestIsToday ? '今日编辑数' : `末日编辑数 (${formatShortDate(summary.latestDate)})`;
+const SummaryCards: FunctionalComponent<SummaryCardsProps> = ({
+    summary,
+    isAllTime = false,
+    onSelectDate,
+}) => {
+    const latestTitle = summary.latestIsToday
+        ? '今日编辑数'
+        : `末日编辑数 (${formatShortDate(summary.latestDate)})`;
     const totalTitle = isAllTime ? '总编辑数' : '区间总编辑数';
     const comparePrefix = summary.latestIsToday ? '较昨日' : '较前日';
     const deltaTone = getDeltaTone(summary.latestDelta);

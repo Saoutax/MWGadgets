@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { publishArtifacts, replaceDirectory } from '../../scripts/build/publish';
@@ -24,7 +24,9 @@ test('a failed swap rolls back to the complete previous dist', async () => {
     await mkdir(dist);
     await writeFile(join(dist, 'Old.min.js'), 'old');
 
-    await expect(replaceDirectory(join(root, 'missing'), dist, join(root, '.dist-backup'))).rejects.toMatchObject({
+    await expect(
+        replaceDirectory(join(root, 'missing'), dist, join(root, '.dist-backup')),
+    ).rejects.toMatchObject({
         code: 'ENOENT',
     });
     expect(await readFile(join(dist, 'Old.min.js'), 'utf8')).toBe('old');
@@ -38,7 +40,9 @@ test('the only complete backup survives a failed swap after interruption', async
     await mkdir(backup);
     await writeFile(join(backup, 'Old.min.js'), 'old');
 
-    await expect(replaceDirectory(join(root, 'missing'), dist, backup)).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(replaceDirectory(join(root, 'missing'), dist, backup)).rejects.toMatchObject({
+        code: 'ENOENT',
+    });
     expect(await readFile(join(dist, 'Old.min.js'), 'utf8')).toBe('old');
     expect(await readdir(root)).toEqual(['dist']);
 });
@@ -52,16 +56,16 @@ test('a held publish lock leaves the existing dist untouched', async () => {
 
     await expect(publishArtifacts(dist, [artifact])).rejects.toThrow('stale lock');
     expect(await readdir(dist)).toEqual(['Old.min.js']);
-    expect((await readdir(root)).sort()).toEqual(['.dist-lock', 'dist']);
+    expect((await readdir(root)).toSorted()).toEqual(['.dist-lock', 'dist']);
 });
 
 test('rejects unsafe, duplicate and empty publish plans before touching dist', async () => {
     const root = await temporaryDirectory();
     const dist = join(root, 'dist');
     await expect(publishArtifacts(dist, [])).rejects.toThrow(/empty output/);
-    await expect(publishArtifacts(dist, [{ ...artifact, name: '../Current.min.js' }])).rejects.toThrow(
-        /Invalid artifact name/,
-    );
+    await expect(
+        publishArtifacts(dist, [{ ...artifact, name: '../Current.min.js' }]),
+    ).rejects.toThrow(/Invalid artifact name/);
     await expect(
         publishArtifacts(dist, [artifact, { ...artifact, name: artifact.name.toLowerCase() }]),
     ).rejects.toThrow(/Duplicate artifact name/);
