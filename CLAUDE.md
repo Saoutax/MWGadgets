@@ -6,6 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 pnpm build                # Build all gadgets to dist/
+pnpm test                 # Run Vitest tooling tests
 pnpm lint                 # oxlint + Stylelint
 pnpm lint:js              # oxlint only
 pnpm lint:css             # Stylelint only
@@ -14,7 +15,7 @@ pnpm fmt                  # Format code with oxfmt
 pnpm fmt:check            # Check formatting without writing files
 ```
 
-`pnpm build` type-checks the project, discovers the entries under `src/gadgets/`, and builds each gadget into a staging directory. Once all builds succeed, it replaces `dist/`. Scripts produce `<GadgetName>.min.js` IIFEs and sourcemaps. Style-only entries produce `<GadgetName>.min.css`. CI checks that the tracked artifacts match the build.
+`pnpm build` type-checks the project, discovers the entries under `src/gadgets/`, and builds each gadget in memory. Once all builds succeed, it validates and replaces `dist/` while holding a publish lock. Scripts produce `<GadgetName>.min.js` IIFEs and sourcemaps. Style-only entries produce `<GadgetName>.min.css`. CI checks that the tracked artifacts match the build.
 
 ## Project Structure
 

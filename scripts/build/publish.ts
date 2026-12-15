@@ -1,93 +1,116 @@
-/**
- * 把暂存目录整体换入 dist/，换不进去就回滚。
- */
+import { lstat, mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import type { Artifact } from './bundle';
 
-import { rename, rm, stat } from 'node:fs/promises';
-import { RENAME_ATTEMPTS, RENAME_RETRY_DELAY_MS, RM_OPTIONS } from './constants';
+const removeOptions = { recursive: true, force: true, maxRetries: 5, retryDelay: 100 } as const;
+const retryCodes = new Set(['EPERM', 'EBUSY', 'EACCES', 'ENOTEMPTY']);
+const codeOf = (error: unknown): string | undefined => (error as NodeJS.ErrnoException | undefined)?.code;
 
-/**
- * 判断路径是否存在。
- *
- * @param path 待检查的路径
- * @returns 存在为 true
- */
-const pathExists = async (path: string): Promise<boolean> => {
+const directoryExists = async (path: string): Promise<boolean> => {
     try {
-        await stat(path);
+        if (!(await lstat(path)).isDirectory()) {
+            throw new Error(`不是普通目录：${path}`);
+        }
         return true;
     } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        if (codeOf(error) === 'ENOENT') {
             return false;
         }
         throw error;
     }
 };
 
-/**
- * 判断 rename 的失败是不是「过一会儿就好」的那种。
- *
- * @param error 捕获到的错误
- * @returns 值得重试为 true
- */
-const isTransientRenameError = (error: unknown): boolean => {
-    const code = (error as NodeJS.ErrnoException | undefined)?.code;
-    return code === 'EPERM' || code === 'EBUSY' || code === 'EACCES' || code === 'ENOTEMPTY';
-};
-
-/**
- * 带重试的 rename。
- *
- * dist/ 的交换全靠它，而这一步在 Windows 上实测会偶发 EPERM —— 目录刚被写了一堆文件，
- * 句柄或杀软还没松手。产物本身没问题，退避重试几次就过去了，不该让构建跟着抽风。
- *
- * @param from 源路径
- * @param to 目标路径
- */
-const renameWithRetry = async (from: string, to: string): Promise<void> => {
-    for (let attempt = 1; ; attempt++) {
+const move = async (from: string, to: string): Promise<void> => {
+    // Windows 上扫描器或编辑器暂时占用目录时，rename 可能短暂失败。
+    for (let attempt = 1; ; attempt += 1) {
         try {
             await rename(from, to);
             return;
         } catch (error) {
-            if (attempt >= RENAME_ATTEMPTS || !isTransientRenameError(error)) {
+            if (attempt >= 5 || !retryCodes.has(codeOf(error) ?? '')) {
                 throw error;
             }
-            await new Promise((resolve) => setTimeout(resolve, RENAME_RETRY_DELAY_MS * attempt));
+            await delay(attempt * 100);
         }
     }
 };
 
-type Paths = { staging: string; dist: string; backup: string };
-
-const publish = async ({ staging, dist, backup }: Paths): Promise<void> => {
-    // 上次交换中断时，备份可能是唯一一份完整产物。
-    if (!(await pathExists(dist)) && (await pathExists(backup))) {
-        await renameWithRetry(backup, dist);
-    }
-    await rm(backup, RM_OPTIONS);
-    const hadDist = await pathExists(dist);
-    if (hadDist) {
-        await renameWithRetry(dist, backup);
-    }
-
+const removeIfPossible = async (path: string): Promise<void> => {
     try {
-        await renameWithRetry(staging, dist);
+        await rm(path, removeOptions);
     } catch (error) {
-        if (hadDist) {
+        console.warn(`未能清理构建临时目录 ${path}：`, error);
+    }
+};
+
+const replaceDirectory = async (staging: string, dist: string, backup: string): Promise<void> => {
+    const hadDist = await directoryExists(dist);
+    const hadBackup = await directoryExists(backup);
+    if (hadDist) {
+        if (hadBackup) {
+            await rm(backup, removeOptions);
+        }
+        await move(dist, backup);
+    }
+    try {
+        await move(staging, dist);
+    } catch (error) {
+        if (hadDist || hadBackup) {
             try {
-                await renameWithRetry(backup, dist);
+                await move(backup, dist);
             } catch (rollbackError) {
-                throw new AggregateError([error, rollbackError], `交换和回滚失败，原产物保留在 ${backup}`);
+                throw new AggregateError([error, rollbackError], `交换和回滚失败，旧产物保留在 ${backup}`);
             }
+        }
+        throw error;
+    }
+    await removeIfPossible(backup);
+};
+
+const validatePublishPlan = (artifacts: readonly Artifact[]): void => {
+    if (!artifacts.length) {
+        throw new Error('不能发布空的产物目录');
+    }
+    const names = new Set<string>();
+    for (const { name } of artifacts) {
+        if (!/^[A-Za-z][\w-]*\.min\.(?:js(?:\.map)?|css)$/.test(name)) {
+            throw new Error(`无效的产物文件名：${name}`);
+        }
+        const key = name.toLowerCase();
+        if (names.has(key)) {
+            throw new Error(`不同小工具生成了同名产物：${name}`);
+        }
+        names.add(key);
+    }
+};
+
+const publishArtifacts = async (dist: string, artifacts: readonly Artifact[]): Promise<void> => {
+    validatePublishPlan(artifacts);
+    const root = dirname(dist);
+    const lock = join(root, '.dist-lock');
+    try {
+        await mkdir(lock);
+    } catch (error) {
+        if (codeOf(error) === 'EEXIST') {
+            throw new Error(`另一个构建正在替换 dist/，或留下了构建锁：${lock}`, { cause: error });
         }
         throw error;
     }
 
     try {
-        await rm(backup, RM_OPTIONS);
-    } catch (error) {
-        console.warn(`dist/ 已更新，但无法清理备份 ${backup}：`, error);
+        const staging = await mkdtemp(join(root, '.dist-staging-'));
+        try {
+            for (const { name, content } of artifacts) {
+                await writeFile(join(staging, name), content);
+            }
+            await replaceDirectory(staging, dist, join(root, '.dist-backup'));
+        } finally {
+            await removeIfPossible(staging);
+        }
+    } finally {
+        await removeIfPossible(lock);
     }
 };
 
-export { publish };
+export { publishArtifacts, replaceDirectory };

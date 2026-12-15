@@ -1,0 +1,26 @@
+import { loadGadgets } from '../gadgets';
+import type { Project } from '../project';
+import { bundleGadget, type Artifact } from './bundle';
+import { publishArtifacts } from './publish';
+
+type BuildSummary = { gadgets: number; artifacts: number };
+
+const buildProject = async (project: Project): Promise<BuildSummary> => {
+    const gadgets = await loadGadgets(project.gadgets);
+    const artifacts: Artifact[] = [];
+    const failures: Error[] = [];
+    for (const gadget of gadgets) {
+        try {
+            artifacts.push(...(await bundleGadget(project, gadget)));
+        } catch (cause) {
+            failures.push(new Error(gadget.name, { cause }));
+        }
+    }
+    if (failures.length) {
+        throw new AggregateError(failures, `${failures.length} 个小工具构建失败，未替换 dist/`);
+    }
+    await publishArtifacts(project.dist, artifacts);
+    return { gadgets: gadgets.length, artifacts: artifacts.length };
+};
+
+export { buildProject, type BuildSummary };

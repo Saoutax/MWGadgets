@@ -21,6 +21,10 @@ const discoverGadgets = async (root: string): Promise<ResolvedGadgets> => {
     const seen = new Set<string>();
 
     for (const name of names) {
+        if (!/^[A-Za-z][\w-]*$/.test(name)) {
+            problems.push(`${name}: 工具名称应以英文字母开头，只含字母、数字、下划线或连字符`);
+            continue;
+        }
         const key = name.toLowerCase();
         if (seen.has(key)) {
             problems.push(`${name}: 工具名称不能只靠大小写区分`);
@@ -44,7 +48,18 @@ const discoverGadgets = async (root: string): Promise<ResolvedGadgets> => {
     return { gadgets, problems };
 };
 
+const loadGadgets = async (root: string): Promise<Gadget[]> => {
+    const { gadgets, problems } = await discoverGadgets(root);
+    if (problems.length) {
+        throw new Error(problems.join('\n'));
+    }
+    if (!gadgets.length) {
+        throw new Error('未找到任何小工具');
+    }
+    return gadgets;
+};
+
 const expectedArtifacts = ({ name, kind }: Gadget): string[] =>
     kind === 'style' ? [`${name}.min.css`] : [`${name}.min.js`, `${name}.min.js.map`];
 
-export { discoverGadgets, expectedArtifacts, type Gadget, type ResolvedGadgets };
+export { discoverGadgets, expectedArtifacts, loadGadgets, type Gadget, type ResolvedGadgets };

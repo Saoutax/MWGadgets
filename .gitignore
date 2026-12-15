@@ -4,5 +4,6 @@ node_modules/
 .workbuddy/
 .codebuddy/
 .zcode/
-.dist-staging/
+.dist-staging-*/
+.dist-lock/
 .dist-backup/
