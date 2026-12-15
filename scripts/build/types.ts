@@ -2,22 +2,7 @@
  * 构建脚本内部流通的数据结构。
  */
 
-/** 入口类型：脚本入口产出 IIFE（CSS 内联进 JS），样式入口只产出 CSS。 */
-export type GadgetKind = 'script' | 'style';
-
-/** 一个待构建的小工具。 */
-export interface Gadget {
-    name: string;
-    /** 入口文件绝对路径 */
-    entry: string;
-    kind: GadgetKind;
-}
-
-/** 扫描 src/gadgets/ 的结果：解析成功的小工具，以及全部入口问题。 */
-export interface ResolvedGadgets {
-    gadgets: Gadget[];
-    problems: string[];
-}
+import type { Gadget } from '../gadgets';
 
 /** 写进产物目录的一个文件。 */
 export interface Artifact {

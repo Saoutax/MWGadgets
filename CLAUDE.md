@@ -18,26 +18,11 @@ pnpm fmt:check            # Check formatting without writing files
 
 ## Project Structure
 
-```
-src/
-├── types/
-│   ├── global.d.ts       # *.scss module declarations
-│   └── mediawiki-response.d.ts  # Site-private API types (moedisplayname, error payloads)
-├── shared/
-│   ├── api.ts               # Typed Action API client
-│   ├── page-content.ts      # Page content fetch
-│   └── notifications.ts    # mw.notify success/error helpers
-└── gadgets/              # Each subdirectory is a standalone gadget
-    └── <GadgetName>/
-        ├── <GadgetName>.ts/.tsx/.js  # Entry (filename must match dir name)
-        ├── <GadgetName>.scss         # Or pure-style gadget (e.g. DisambigLinks)
-        ├── components/               # Preact components (optional)
-        └── modules/                  # Module files (optional)
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the gadget layout and contribution workflow. Gadget entries are single `index.ts`, `index.tsx`, or `index.scss` files in `src/gadgets/<GadgetName>/`; the directory name determines the artifact name.
 
 ## Code Standards
 
-- **Language**: TypeScript (strict), some older gadgets use JavaScript
+- **Language**: TypeScript (strict)
 - **Module format**: ESM, built as IIFE
 - **Indentation**: 4 spaces for source, 2 for JSON and YAML, LF line endings
 - **Quotes/Semicolons**: Single quotes, semicolons required
@@ -51,13 +36,13 @@ src/
 
 ## Gadget Architecture Conventions
 
-1. Entry file matches directory name: `<GadgetName>.ts`/`.tsx`/`.js`/`.scss`
+1. Use the index entry convention described in CONTRIBUTING.md
 2. Each gadget is a self-executing IIFE with an early-return guard clause using `mw.config.get()`
 3. Use `mw.util.addPortletLink()` or jQuery to add UI entry points
-4. Use `api.get`, `api.post` and `api.postWithToken` from `@/shared/api` for MediaWiki API calls. Pass the response type as the generic argument; those types come from `types-mediawiki-response` (`ApiQueryResponse`, `ApiParseResponse`, `ApiEditResponse`, …), and site-private responses live in `src/types/mediawiki-response.d.ts`. The wrappers inject `formatversion: 2` by default, so call sites must not repeat it
-5. Entry files do initialization only — business logic goes in `modules/`
+4. Use `api.get`, `api.post` and `api.postWithToken` from `@/shared/api` for MediaWiki API calls. Pass the response type as the generic argument; those types come from `types-mediawiki-response` (`ApiQueryResponse`, `ApiParseResponse`, `ApiEditResponse`, …), and site-private responses live in `src/types/moegirl/mediawiki-response.d.ts`. The wrappers inject `formatversion: 2` by default, so call sites must not repeat it
+5. Keep complex initialization and helpers in focused files alongside the entry; group components when useful
 6. Import shared MediaWiki helpers by module from `@/shared/` and keep gadget-specific helpers in the gadget directory.
 7. Preact components in `components/`, mounted via `render()`
-8. CSS/SCSS-only gadgets (e.g. DisambigLinks) use the stylesheet as entry point
+8. Style-only gadgets (e.g. DisambigLinks) use `index.scss` as the entry point
 9. Global MediaWiki types come from `types-mediawiki`, wired up through the `types` field in `tsconfig.base.json`
 10. `tsconfig.json` enables `strict` + `noUncheckedIndexedAccess` — watch type safety

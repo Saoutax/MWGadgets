@@ -3,10 +3,11 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdir, rm } from 'node:fs/promises';
-import { buildGadget } from './buildGadget';
-import { RM_OPTIONS, STAGING_DIR, TSC_BIN } from './constants';
-import { resolveGadgets } from './discover';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { discoverGadgets } from '../gadgets';
+import { buildGadget, type OutputFile } from './buildGadget';
+import { BACKUP_DIR, DIST_DIR, GADGETS_ROOT, RM_OPTIONS, STAGING_DIR, TSC_BIN } from './constants';
 import { publish } from './publish';
 import { reportFailures, reportGadget, reportSummary } from './report';
 import type { BuildResult } from './types';
@@ -43,9 +44,12 @@ export const main = async (): Promise<void> => {
         return;
     }
 
-    const { gadgets, problems } = await resolveGadgets();
-    if (problems.length > 0) {
+    const { gadgets, problems } = await discoverGadgets(GADGETS_ROOT);
+    if (problems.length > 0 || gadgets.length === 0) {
         console.error('入口文件有误，dist/ 未被修改：');
+        if (gadgets.length === 0) {
+            console.error('  未找到任何小工具');
+        }
         for (const problem of problems) {
             console.error(`  ${problem}`);
         }
@@ -54,26 +58,32 @@ export const main = async (): Promise<void> => {
     }
 
     console.log(`构建 ${gadgets.length} 个小工具…`);
-    await rm(STAGING_DIR, RM_OPTIONS);
-    await mkdir(STAGING_DIR, { recursive: true });
 
     const results: BuildResult[] = [];
+    const files: OutputFile[] = [];
     for (const gadget of gadgets) {
         const result = await buildGadget(gadget, STAGING_DIR);
         results.push(result);
+        files.push(...result.files);
         reportGadget(result);
     }
 
     const failures = results.filter((result) => !result.ok);
     if (failures.length > 0) {
         reportFailures(failures);
-        // 暂存目录里是半成品，清掉；dist/ 从头到尾没被碰过。
-        await rm(STAGING_DIR, RM_OPTIONS);
         console.error('\n构建失败，dist/ 未被修改。');
         process.exitCode = 1;
         return;
     }
 
-    await publish();
+    const names = new Set(files.map(({ name }) => name.toLowerCase()));
+    if (names.size !== files.length) {
+        throw new Error('不同小工具生成了同名产物');
+    }
+
+    await rm(STAGING_DIR, RM_OPTIONS);
+    await mkdir(STAGING_DIR);
+    await Promise.all(files.map(({ name, content }) => writeFile(join(STAGING_DIR, name), content)));
+    await publish({ staging: STAGING_DIR, dist: DIST_DIR, backup: BACKUP_DIR });
     reportSummary(results);
 };

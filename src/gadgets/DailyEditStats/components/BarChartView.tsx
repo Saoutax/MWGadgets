@@ -1,8 +1,8 @@
 import type { FunctionalComponent } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { MULTI_YEAR_THRESHOLD_DAYS, formatShortDate, getWeekdayLabel } from '../modules/date';
-import { aggregateMonthlyStats, formatDelta } from '../modules/stats';
-import type { DailyStat, MonthlyStat } from '../modules/types';
+import { MULTI_YEAR_THRESHOLD_DAYS, formatShortDate, getWeekdayLabel } from '../date';
+import { aggregateMonthlyStats, formatDelta } from '../stats';
+import type { DailyStat, MonthlyStat } from '../types';
 
 /** SVG 柱状图视图属性。 */
 interface BarChartViewProps {

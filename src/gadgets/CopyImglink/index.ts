@@ -1,6 +1,6 @@
 import { log } from '@/shared/notifications';
-import { domURL } from './modules/dom';
-import { sourceURL } from './modules/source';
+import { domURL } from './dom';
+import { sourceURL } from './source';
 
 (() => {
     const { wgIsArticle, wgRevisionId, wgArticleId } = mw.config.get();

@@ -1,7 +1,7 @@
 import type { FunctionalComponent, TargetedEvent, TargetedSubmitEvent } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { MIN_CUSTOM_DATE, isValidDateKey } from '../modules/date';
-import type { DateRange, NamespaceOption, PresetRange, RangeSelection } from '../modules/types';
+import { MIN_CUSTOM_DATE, isValidDateKey } from '../date';
+import type { DateRange, NamespaceOption, PresetRange, RangeSelection } from '../types';
 
 /** 筛选控制条属性。 */
 interface FilterBarProps {

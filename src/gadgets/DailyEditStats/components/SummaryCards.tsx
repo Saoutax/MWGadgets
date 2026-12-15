@@ -1,7 +1,7 @@
 import type { FunctionalComponent } from 'preact';
-import { formatShortDate } from '../modules/date';
-import { formatDelta } from '../modules/stats';
-import type { SummaryMetrics } from '../modules/types';
+import { formatShortDate } from '../date';
+import { formatDelta } from '../stats';
+import type { SummaryMetrics } from '../types';
 
 /** 概览卡片属性。 */
 interface SummaryCardsProps {

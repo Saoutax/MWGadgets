@@ -15,7 +15,8 @@
   },
   "type": "module",
   "scripts": {
-    "build": "tsx ./scripts/build/index.ts",
+    "build": "node --import tsx scripts/build/index.ts",
+    "check:boundaries": "node --import tsx scripts/check.ts",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "pnpm run lint:js && pnpm run lint:css",
@@ -23,11 +24,13 @@
     "lint:css:fix": "stylelint src/**/*.css src/**/*.scss --fix",
     "lint:fix": "pnpm run lint:js:fix && pnpm run lint:css:fix",
     "lint:js": "oxlint",
-    "lint:js:fix": "oxlint --fix"
+    "lint:js:fix": "oxlint --fix",
+    "scopes": "node --import tsx scripts/generate-scopes.ts",
+    "test": "node --import tsx --test tests/build/*.test.ts",
+    "typecheck": "tsc --build --noEmit"
   },
   "dependencies": {
     "buffer": "^6.0.3",
-    "octokit": "^5.0.5",
     "ooui-react": "^1.0.1",
     "preact": "^11.3.0",
     "sass-embedded": "^1.100.0",

@@ -1,6 +1,6 @@
 import { render, h } from 'preact';
 import { UI } from './components/UI';
-import './styles/QuickNewCat.scss';
+import './style.scss';
 
 (() => {
     const { wgNamespaceNumber, wgRevisionId, wgArticleId, wgIsArticle } = mw.config.get();

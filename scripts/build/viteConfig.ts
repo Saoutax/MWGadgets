@@ -7,8 +7,8 @@
 
 import type { InlineConfig, Logger } from 'vite';
 import { libInjectCss } from 'vite-plugin-lib-inject-css';
+import type { Gadget } from '../gadgets';
 import { SRC_DIR } from './constants';
-import type { Gadget } from './types';
 
 /**
  * 模块别名。
@@ -51,9 +51,9 @@ const resolveAssetFileName = (name: string, original: string | null | undefined)
  */
 const createBaseBuildOptions = (outDir: string): NonNullable<InlineConfig['build']> => ({
     outDir,
-    // Vite 在 outDir 位于 root 内时默认清空它。这里必须关掉：暂存目录要连续装下
-    // 本次全部小工具的产物，否则每构建一个就把此前写出的删掉。
-    emptyOutDir: false,
+    // outDir 用于计算 sourcemap 路径，产物由构建脚本统一校验和写入。
+    write: false,
+    copyPublicDir: false,
     sourcemap: true,
     // 不指定 minify：Vite 8 的默认值已是 'oxc'（Rust 实现）。不要写回 'esbuild'
     // —— esbuild 并不在 Vite 8 的依赖里，现在能跑通只是因为 tsx 顺带安装了它。
@@ -75,7 +75,7 @@ const scriptBuildOptions = (gadget: Gadget): NonNullable<InlineConfig['build']> 
         formats: ['iife'],
         fileName: () => `${gadget.name}.min.js`,
     },
-    rollupOptions: {
+    rolldownOptions: {
         output: {
             codeSplitting: false,
             extend: false,
@@ -84,18 +84,10 @@ const scriptBuildOptions = (gadget: Gadget): NonNullable<InlineConfig['build']> 
     },
 });
 
-/**
- * 样式入口独有的 build 选项：把 .scss 直接当 input，只产出 CSS。
- *
- * 别给样式入口放 .css 文件：cssCodeSplit 为 false 时 Vite 拒绝 .css 作 input
- * （只检查 .css，.scss / .less / .styl 不受限）。真到需要支持那一步，得单独给样式入口
- * 开 cssCodeSplit，而那会多出一个空 JS chunk，与已提交的产物对不上。
- *
- * @param gadget 待构建的小工具
- * @returns Vite 的 build 选项片段
- */
+// 纯样式用 CSS 分包模式，让 Vite 直接生成 CSS，不需要脚本样式注入插件。
 const styleBuildOptions = (gadget: Gadget): NonNullable<InlineConfig['build']> => ({
-    rollupOptions: {
+    cssCodeSplit: true,
+    rolldownOptions: {
         input: gadget.entry,
         output: {
             assetFileNames: (assetInfo) => resolveAssetFileName(gadget.name, assetInfo.name),
@@ -126,11 +118,7 @@ const createModeBuildOptions = (gadget: Gadget): NonNullable<InlineConfig['build
 export const createConfig = (gadget: Gadget, outDir: string, logger: Logger): InlineConfig => ({
     configFile: false,
     customLogger: logger,
-    // 样式入口也得带上 libInjectCss，尽管它在那边只会报一句 "not in library mode or
-    // building process, skip code injection" 然后跳过：拿掉之后纯样式入口会让
-    // vite:css-post 的 generateBundle 崩在 "Cannot read properties of undefined
-    // (reading 'referenceId')"。那句警告是绕开这个崩溃的代价，别顺手删。
-    plugins: [libInjectCss()],
+    plugins: gadget.kind === 'script' ? [libInjectCss()] : [],
     resolve: { alias: ALIASES },
     build: { ...createBaseBuildOptions(outDir), ...createModeBuildOptions(gadget) },
 });

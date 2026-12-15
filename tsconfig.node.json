@@ -4,6 +4,6 @@
     "types": ["node"],
     "lib": ["esnext"]
   },
-  "include": ["scripts"],
+  "include": ["scripts", "tests"],
   "exclude": ["node_modules", "dist"]
 }

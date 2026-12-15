@@ -10,7 +10,7 @@ import { main } from './main';
 try {
     await main();
 } catch (error) {
-    console.error('构建中断，dist/ 未被修改。');
+    console.error('构建中断。');
     console.error(error);
     process.exitCode = 1;
 }
