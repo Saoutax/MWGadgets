@@ -1,6 +1,6 @@
 import { getContent } from '@/shared/page-content';
-import { extractImgStyle } from './modules/extractImgStyle';
-import { restoreImg } from './modules/restoreImg';
+import { extractImgStyle } from './extractImgStyle';
+import { restoreImg } from './restoreImg';
 
 void (async () => {
     const { wgNamespaceNumber } = mw.config.get();

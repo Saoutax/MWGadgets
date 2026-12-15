@@ -1,6 +1,6 @@
 import { Button, PanelLayout } from 'ooui-react';
 import type { FunctionalComponent } from 'preact';
-import { work, character, music, vup, charainwork, real, author } from '../modules/create';
+import { work, character, music, vup, charainwork, real, author } from '../create';
 import { InputButton } from './InputButton';
 
 const UI: FunctionalComponent = () => (

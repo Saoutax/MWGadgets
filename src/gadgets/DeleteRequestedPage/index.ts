@@ -1,4 +1,4 @@
-import { injectButtons } from './modules/inject';
+import { injectButtons } from './inject';
 
 /**
  * 本小工具依赖的 ResourceLoader 模块，对应源仓库 definition.yaml 里的 dependencies。
