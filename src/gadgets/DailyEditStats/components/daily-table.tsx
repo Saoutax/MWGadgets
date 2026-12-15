@@ -32,20 +32,31 @@ const getDeltaTone = (delta: number): 'up' | 'down' | 'flat' => {
     return 'flat';
 };
 
+const isTableSortKey = (value: string): value is TableSortKey =>
+    value === 'date-desc' ||
+    value === 'date-asc' ||
+    value === 'count-desc' ||
+    value === 'delta-desc';
+
 /** 超过此行数时启用渐进分页渲染，避免跨多年全量渲染大量 DOM 节点。 */
 const PAGINATION_THRESHOLD = 400;
 
 /** 渐进分页模式下的初始与增量渲染行数。 */
 const PAGE_SIZE = 200;
 
-const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, selectedDate, onSelectDate }) => {
+const DailyTable: FunctionalComponent<DailyTableProps> = ({
+    stats,
+    maxCount,
+    selectedDate,
+    onSelectDate,
+}) => {
     const [sortKey, setSortKey] = useState<TableSortKey>('date-desc');
     const [activeOnly, setActiveOnly] = useState<boolean>(false);
     const [displayLimit, setDisplayLimit] = useState<number>(PAGE_SIZE);
     const wrapperRef = useRef<HTMLDivElement>(null);
 
     const visibleRows = useMemo(() => {
-        const filtered = activeOnly ? stats.filter((item) => item.count > 0) : stats;
+        const filtered = activeOnly ? stats.filter(item => item.count > 0) : stats;
         return sortDailyStats(filtered, sortKey);
     }, [activeOnly, sortKey, stats]);
 
@@ -57,7 +68,7 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
         if (!selectedDate || visibleRows.length <= PAGINATION_THRESHOLD) {
             return;
         }
-        const targetIndex = visibleRows.findIndex((item) => item.date === selectedDate);
+        const targetIndex = visibleRows.findIndex(item => item.date === selectedDate);
         if (targetIndex >= displayLimit) {
             setDisplayLimit(Math.min(visibleRows.length, targetIndex + 50));
         }
@@ -76,14 +87,19 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
         if (!selectedDate || !wrapperRef.current) {
             return;
         }
-        const row = wrapperRef.current.querySelector<HTMLTableRowElement>(`tr[data-date="${selectedDate}"]`);
+        const row = wrapperRef.current.querySelector<HTMLTableRowElement>(
+            `tr[data-date="${selectedDate}"]`,
+        );
         if (row) {
             row.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
     }, [displayLimit, selectedDate]);
 
     const handleSortChange = (event: TargetedEvent<HTMLSelectElement>): void => {
-        setSortKey(event.currentTarget.value as TableSortKey);
+        const { value } = event.currentTarget;
+        if (isTableSortKey(value)) {
+            setSortKey(value);
+        }
     };
 
     return (
@@ -92,7 +108,8 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
                 <h2 id="des-table-heading" class="des-section-title">
                     每日明细
                     <span class="des-table-count">
-                        （显示 {visibleRows.length.toLocaleString()} / {stats.length.toLocaleString()} 天）
+                        （显示 {visibleRows.length.toLocaleString()} /{' '}
+                        {stats.length.toLocaleString()} 天）
                     </span>
                 </h2>
 
@@ -101,7 +118,7 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
                         <input
                             type="checkbox"
                             checked={activeOnly}
-                            onChange={(event) => {
+                            onChange={event => {
                                 setActiveOnly(event.currentTarget.checked);
                             }}
                         />
@@ -110,7 +127,11 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
 
                     <label class="des-sort-label">
                         <span class="des-sr-only">排序方式</span>
-                        <select class="des-select des-select--compact" value={sortKey} onChange={handleSortChange}>
+                        <select
+                            class="des-select des-select--compact"
+                            value={sortKey}
+                            onChange={handleSortChange}
+                        >
                             <option value="date-desc">日期：新 → 旧</option>
                             <option value="date-asc">日期：旧 → 新</option>
                             <option value="count-desc">编辑数：高 → 低</option>
@@ -120,7 +141,13 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
                 </div>
             </div>
 
-            <div ref={wrapperRef} tabIndex={0} role="region" aria-labelledby="des-table-heading" class="des-table-wrap">
+            <div
+                ref={wrapperRef}
+                tabIndex={0}
+                role="region"
+                aria-labelledby="des-table-heading"
+                class="des-table-wrap"
+            >
                 <table class="des-table">
                     <caption class="des-sr-only">每日编辑次数与较前日增减明细表</caption>
                     <thead>
@@ -139,7 +166,7 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
                                 </td>
                             </tr>
                         ) : (
-                            renderedRows.map((stat) => {
+                            renderedRows.map(stat => {
                                 const tone = getDeltaTone(stat.delta);
                                 const isSelected = selectedDate === stat.date;
                                 const ratioWidth =
@@ -158,11 +185,15 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
                                     >
                                         <th scope="row" class="des-cell-date">
                                             <span>{stat.date}</span>
-                                            <span class="des-cell-weekday">{getWeekdayLabel(stat.date)}</span>
+                                            <span class="des-cell-weekday">
+                                                {getWeekdayLabel(stat.date)}
+                                            </span>
                                         </th>
                                         <td class="des-cell-count">
                                             <div class="des-count-bar-wrap">
-                                                <span class="des-count-num">{stat.count.toLocaleString()}</span>
+                                                <span class="des-count-num">
+                                                    {stat.count.toLocaleString()}
+                                                </span>
                                                 <span class="des-inline-bar" aria-hidden="true">
                                                     <span
                                                         class="des-inline-bar-fill"
@@ -172,11 +203,15 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
                                             </div>
                                         </td>
                                         <td class="des-cell-delta">
-                                            <span class={`des-delta-badge des-delta-badge--${tone}`}>
+                                            <span
+                                                class={`des-delta-badge des-delta-badge--${tone}`}
+                                            >
                                                 {formatDelta(stat.delta)}
                                             </span>
                                         </td>
-                                        <td class="des-cell-rate">{formatDeltaRate(stat.deltaRate, stat.delta)}</td>
+                                        <td class="des-cell-rate">
+                                            {formatDeltaRate(stat.deltaRate, stat.delta)}
+                                        </td>
                                     </tr>
                                 );
                             })
@@ -188,17 +223,21 @@ const DailyTable: FunctionalComponent<DailyTableProps> = ({ stats, maxCount, sel
             {hasMore && (
                 <div class="des-table-more">
                     <span class="des-table-more-hint">
-                        已渲染 {renderedRows.length.toLocaleString()} / {visibleRows.length.toLocaleString()} 天
+                        已渲染 {renderedRows.length.toLocaleString()} /{' '}
+                        {visibleRows.length.toLocaleString()} 天
                     </span>
                     <div class="des-table-more-actions">
                         <button
                             type="button"
                             class="des-btn des-btn--subtle"
                             onClick={() => {
-                                setDisplayLimit((prev) => Math.min(visibleRows.length, prev + PAGE_SIZE));
+                                setDisplayLimit(prev =>
+                                    Math.min(visibleRows.length, prev + PAGE_SIZE),
+                                );
                             }}
                         >
-                            再加载 {Math.min(PAGE_SIZE, visibleRows.length - renderedRows.length)} 天
+                            再加载 {Math.min(PAGE_SIZE, visibleRows.length - renderedRows.length)}{' '}
+                            天
                         </button>
                         <button
                             type="button"

@@ -31,9 +31,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the gadget layout and contribution wo
 - **Package manager**: pnpm
 - **JSX**: Preact (`jsxImportSource: preact`)
 - **Path alias**: `@/` → `src/`
-- **Linter**: oxlint (`.oxlintrc.json`, `correctness` category at error; plugins `typescript`/`unicorn`/`oxc`/`import`/`jsdoc`/`react`/`promise`). Formatting rules are intentionally not linted — oxfmt owns them. Type-aware linting is on via `oxlint-tsgolint` (`typescript/no-floating-promises`, `no-misused-promises`, `switch-exhaustiveness-check`); `pnpm build` still runs `tsc` for type checking. `pnpm lint:js` covers the whole repo (`src/` + `scripts/`). Functions that carry a JSDoc block must document every param with `@param` and any return value with `@returns` (enforced by the jsdoc rules; destructured roots are unchecked via `checkDestructuredRoots: false`). Avoid `{{` inside JSDoc descriptions — oxlint's jsdoc parser fails to read the tags of a block containing it
-- **Formatter**: oxfmt (tabWidth 4, printWidth 120, singleQuote, semi, trailingComma all, arrowParens always, endOfLine lf, final newline required, sortImports enabled) — use `pnpm fmt:check` to run the same check as CI
-- **TypeScript strict options**: `strict`, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`, `isolatedModules`
+- **Linter**: oxlint (`oxlint.config.ts`, extending `@saoutax/config/oxlint`, plus `react` plugin, MediaWiki globals `$`/`mw`/`OO`, `typescript/no-floating-promises`, `typescript/no-misused-promises`, and `import/no-unassigned-import` allowing `**/*.scss`/`**/*.css`). Formatting rules are intentionally not linted — oxfmt owns them. Type-aware linting is on via `oxlint-tsgolint`; `pnpm build` still runs `tsc` for type checking. `pnpm lint:js` covers the whole repo (`src/`, `scripts/`, `tests/`, and root `*.config.ts`). Avoid `{{` inside JSDoc descriptions — oxlint's jsdoc parser fails to read the tags of a block containing it
+- **Formatter**: oxfmt (`oxfmt.config.ts`, extending `@saoutax/config/oxfmt`: tabWidth 4, printWidth 100, singleQuote, semi, trailingComma all, arrowParens avoid, endOfLine lf, final newline required, sortImports enabled) — use `pnpm fmt:check` to run the same check as CI
+- **TypeScript strict options**: `tsconfig.base.json` extends `@saoutax/config/tsconfig` (`strict`, `noUncheckedIndexedAccess`, `noImplicitOverride`, `erasableSyntaxOnly`, `verbatimModuleSyntax`, `isolatedModules`) with `moduleResolution: Bundler` and `composite: true`; `tsconfig.json` references `tsconfig.app.json` and `tsconfig.node.json`
 
 ## Gadget Architecture Conventions
 
@@ -45,5 +45,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the gadget layout and contribution wo
 6. Import shared MediaWiki helpers by module from `@/shared/` and keep gadget-specific helpers in the gadget directory.
 7. Preact components in `components/`, mounted via `render()`
 8. Style-only gadgets (e.g. DisambigLinks) use `index.scss` as the entry point
-9. Global MediaWiki types come from `types-mediawiki`, wired up through the `types` field in `tsconfig.base.json`
+9. Global MediaWiki types come from `types-mediawiki`, wired up through the `types` field in `tsconfig.app.json`
 10. `tsconfig.json` enables `strict` + `noUncheckedIndexedAccess` — watch type safety

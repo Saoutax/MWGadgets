@@ -1,4 +1,11 @@
-import type { CalendarCell, CalendarGrid, CalendarMonthLabel, DailyStat, DateRange, PresetRange } from './types';
+import type {
+    CalendarCell,
+    CalendarGrid,
+    CalendarMonthLabel,
+    DailyStat,
+    DateRange,
+    PresetRange,
+} from './types';
 
 /** 跨年图表模式切换阈值（超过一年时热力图按年切换、柱状图按月聚合）。 */
 const MULTI_YEAR_THRESHOLD_DAYS = 366;
@@ -160,7 +167,8 @@ const getWeekdayIndex = (dateKey: string): number => parseLocalDate(dateKey).get
  * @param dateKey 本地自然日 `YYYY-MM-DD`
  * @returns 中文星期简称
  */
-const getWeekdayLabel = (dateKey: string): string => WEEKDAY_LABELS[getWeekdayIndex(dateKey)] ?? '周日';
+const getWeekdayLabel = (dateKey: string): string =>
+    WEEKDAY_LABELS[getWeekdayIndex(dateKey)] ?? '周日';
 
 /**
  * 截取 `MM-DD` 短日期标签。
@@ -196,7 +204,8 @@ const toLocalDayEndIso = (dateKey: string): string => {
  * @param isoTimestamp UTC ISO 8601 时间戳
  * @returns 本地自然日 `YYYY-MM-DD`
  */
-const timestampToLocalDate = (isoTimestamp: string): string => formatLocalDate(new Date(isoTimestamp));
+const timestampToLocalDate = (isoTimestamp: string): string =>
+    formatLocalDate(new Date(isoTimestamp));
 
 /**
  * 构建 GitHub 风格贡献日历网格（周日→周六共 7 行，按周从左到右排列）。
@@ -246,8 +255,9 @@ const buildCalendarGrid = (
         if (!week) {
             continue;
         }
-        const firstDayOfMonth = week.find((cell) => cell.inRange && cell.date.endsWith('-01'));
-        const anchorCell = firstDayOfMonth ?? (weekIndex === 0 ? week.find((cell) => cell.inRange) : undefined);
+        const firstDayOfMonth = week.find(cell => cell.inRange && cell.date.endsWith('-01'));
+        const anchorCell =
+            firstDayOfMonth ?? (weekIndex === 0 ? week.find(cell => cell.inRange) : undefined);
         if (!anchorCell) {
             continue;
         }
@@ -259,9 +269,10 @@ const buildCalendarGrid = (
 
         const yearNumber = anchorCell.date.slice(0, 4);
         const monthNumber = Number(anchorCell.date.slice(5, 7));
-        const label = spansMultipleYears && monthNumber === 1 ? `${yearNumber}/1月` : `${monthNumber}月`;
+        const label =
+            spansMultipleYears && monthNumber === 1 ? `${yearNumber}/1月` : `${monthNumber}月`;
         const prevLabel = monthLabels.at(-1);
-        const minGap = prevLabel && prevLabel.label.includes('/') ? 3 : 2;
+        const minGap = prevLabel?.label?.includes('/') ? 3 : 2;
 
         // 相邻标签列距过近时合并，避免顶部月份文字重叠
         if (prevLabel && weekIndex - prevLabel.weekIndex < minGap) {

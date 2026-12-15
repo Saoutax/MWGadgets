@@ -4,43 +4,43 @@ import { edit, editAll, link } from './icon';
 import { msg } from './message';
 import './style.scss';
 
+const getLinkTitle = (element: Element): string =>
+    decodeURI($(element).attr('href')!.slice(1)).replaceAll('%2F', '/');
+
+const getWikitext = (title: string): Promise<string> =>
+    new Promise(resolve => {
+        api.get<ApiParseResponse>({
+            action: 'parse',
+            page: title,
+            redirects: true,
+            prop: 'wikitext',
+        })
+            .done(data => {
+                // formatversion=2 下 parse.wikitext 就是纯字符串，不再多取一层 ['*']
+                resolve(data.parse.wikitext ?? '');
+            })
+            .fail(error => {
+                resolve(error);
+            });
+    });
+
+const linksList = (): Record<string, number> => {
+    const list = new Map<string, number>();
+
+    document.querySelectorAll<HTMLLinkElement>('.mw-disambig').forEach(element => {
+        const title = getLinkTitle(element);
+        list.set(title, (list.get(title) ?? 0) + 1);
+    });
+
+    return Object.fromEntries(list);
+};
+
 $(() => {
     const { wgIsArticle, wgPageContentModel, wgPageName } = mw.config.get();
 
     if (!wgIsArticle || wgPageContentModel !== 'wikitext') {
         return;
     }
-
-    const getLinkTitle = (element: Element): string =>
-        decodeURI($(element).attr('href')!.substring(1)).replace(/%2F/g, '/');
-
-    const getWikitext = (title: string): Promise<string> =>
-        new Promise((resolve) => {
-            api.get<ApiParseResponse>({
-                action: 'parse',
-                page: title,
-                redirects: true,
-                prop: 'wikitext',
-            })
-                .done((data) => {
-                    // formatversion=2 下 parse.wikitext 就是纯字符串，不再多取一层 ['*']
-                    resolve(data.parse.wikitext ?? '');
-                })
-                .fail((error) => {
-                    resolve(error);
-                });
-        });
-
-    const linksList = (): Record<string, number> => {
-        const list = new Map<string, number>();
-
-        document.querySelectorAll<HTMLLinkElement>('.mw-disambig').forEach((element) => {
-            const title = getLinkTitle(element);
-            list.set(title, (list.get(title) || 0) + 1);
-        });
-
-        return Object.fromEntries(list);
-    };
 
     $('.mw-disambig').each(function () {
         const title = getLinkTitle(this);
@@ -51,8 +51,8 @@ $(() => {
             titleId = titleId + repeat + 1;
         }
         const edit_icon = linksList()[title] === 0 ? edit : editAll;
-        const send = (msg: string): void => {
-            $(`#${titleId} ul`).empty().append(`<li>${msg}</li>`);
+        const send = (text: string): void => {
+            $(`#${titleId} ul`).empty().append(`<li>${text}</li>`);
         };
 
         const $element = $(this);
@@ -86,19 +86,22 @@ $(() => {
             const senses = await getWikitext(title);
             const senseList = senses
                 .split('\n')
-                .map((sense) => sense.substring(0, sense.indexOf('——')))
-                .map((sense) => {
-                    if (sense.match(/\[\[/g) && !sense.match(/\[\[File:/gi)) {
+                .map(sense => {
+                    const separatorIndex = sense.indexOf('——');
+                    return separatorIndex === -1 ? '' : sense.slice(0, separatorIndex);
+                })
+                .map(sense => {
+                    if (/\[\[/g.test(sense) && !/\[\[File:/gi.test(sense)) {
                         return sense.split('[[')[1]?.split(']]')[0];
-                    } else if (sense.match(/\{\{(dis|dl)\|/gi)) {
+                    } else if (/\{\{(dis|dl)\|/gi.test(sense)) {
                         return sense.split(/\{\{(dis|dl)\|/gi)[2];
-                    } else if (sense.match(/\{\{coloredlink\|/gi)) {
+                    } else if (/\{\{coloredlink\|/gi.test(sense)) {
                         return sense.split(/\{\{coloredlink\|/gi)[2];
                     }
                     return undefined;
                 })
                 .filter((sense): sense is string => sense !== undefined && sense !== null)
-                .map((sense) => sense.split('|')[0]);
+                .map(sense => sense.split('|')[0]);
 
             $(`#${titleId} ul`).empty();
             if (!senseList[0]) {
@@ -108,7 +111,7 @@ $(() => {
                 if (!sense) {
                     return;
                 }
-                const safeSense = sense.replace(/"/g, '&quot;');
+                const safeSense = sense.replaceAll('"', '&quot;');
                 $(`#${titleId} ul`).append(
                     `<li id="${safeSense}">${sense}<a href="/${safeSense}">${link}</a><a>${edit_icon}</a></li>`,
                 );
@@ -133,7 +136,7 @@ $(() => {
                             send(msg.edited);
                             window.location.reload();
                         })
-                        .fail((error) => {
+                        .fail(error => {
                             send(`${msg.editFailed}（${error}）`);
                         });
                 };

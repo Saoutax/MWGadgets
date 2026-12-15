@@ -8,7 +8,11 @@
  * query 字段，故此处不激活任何扩展包；需要时加一行
  * `import type {} from 'types-mediawiki-response/ext/<pack>';` 即可全局增广。
  */
-import type { ApiBcErrorResponse, ApiEnvelope, ApiModernErrorResponse } from 'types-mediawiki-response';
+import type {
+    ApiBcErrorResponse,
+    ApiEnvelope,
+    ApiModernErrorResponse,
+} from 'types-mediawiki-response';
 
 declare global {
     /** 萌百私有 action=moedisplayname 的一条昵称记录。 */

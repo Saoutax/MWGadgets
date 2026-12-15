@@ -1,8 +1,8 @@
 import type { ApiQueryResponse } from 'types-mediawiki-response';
 import { api } from '@/shared/api';
 import {
-    MAX_CACHE_AGE_DAYS,
     findMissingDateRanges,
+    MAX_CACHE_AGE_DAYS,
     readAllTimeCache,
     readUserNamespaceCache,
     writeAllTimeCache,
@@ -89,7 +89,8 @@ const createAbortError = (): Error => {
  * @param error 捕获到的未知错误
  * @returns 是否为取消错误
  */
-const isAbortError = (error: unknown): boolean => error instanceof Error && error.name === 'AbortError';
+const isAbortError = (error: unknown): boolean =>
+    error instanceof Error && error.name === 'AbortError';
 
 /**
  * 发送支持 `AbortSignal` 的 MediaWiki GET 请求。
@@ -98,7 +99,10 @@ const isAbortError = (error: unknown): boolean => error instanceof Error && erro
  * @param signal 取消信号
  * @returns 类型化的 API 响应对象
  */
-const abortableGet = async <T>(params: Parameters<typeof api.get>[0], signal: AbortSignal): Promise<T> => {
+const abortableGet = async <T>(
+    params: Parameters<typeof api.get>[0],
+    signal: AbortSignal,
+): Promise<T> => {
     if (signal.aborted) {
         throw createAbortError();
     }
@@ -135,7 +139,11 @@ const abortableGet = async <T>(params: Parameters<typeof api.get>[0], signal: Ab
  * @param signal 取消信号
  * @returns MediaWiki 规范化后的用户名
  */
-const resolveUsername = async (rawName: string, currentUser: string, signal: AbortSignal): Promise<string> => {
+const resolveUsername = async (
+    rawName: string,
+    currentUser: string,
+    signal: AbortSignal,
+): Promise<string> => {
     const trimmed = rawName.trim();
     if (!trimmed) {
         throw new Error('请输入要查询的用户名。');
@@ -178,11 +186,12 @@ const getNamespaceOptions = (): NamespaceOption[] => {
 
     const numericEntries = Object.entries(formatted)
         .map(([id, name]) => ({ numericId: Number(id), id, name }))
-        .filter((entry) => Number.isInteger(entry.numericId) && entry.numericId >= 0)
-        .sort((a, b) => a.numericId - b.numericId);
+        .filter(entry => Number.isInteger(entry.numericId) && entry.numericId >= 0)
+        .toSorted((a, b) => a.numericId - b.numericId);
 
     for (const entry of numericEntries) {
-        const label = entry.numericId === 0 ? '主命名空间 (条目)' : `${entry.name || `命名空间 ${entry.id}`}`;
+        const label =
+            entry.numericId === 0 ? '主命名空间 (条目)' : entry.name || `命名空间 ${entry.id}`;
         options.push({ id: entry.id, label });
     }
 
@@ -197,8 +206,19 @@ const getNamespaceOptions = (): NamespaceOption[] => {
  * @param options 查询与进度回调选项
  * @returns 每日计数映射与请求统计
  */
-const fetchDailyCounts = async (options: FetchDailyCountsOptions): Promise<FetchDailyCountsResult> => {
-    const { username, namespaceId, startDate, endDate, todayKey, forceRefresh, signal, onProgress } = options;
+const fetchDailyCounts = async (
+    options: FetchDailyCountsOptions,
+): Promise<FetchDailyCountsResult> => {
+    const {
+        username,
+        namespaceId,
+        startDate,
+        endDate,
+        todayKey,
+        forceRefresh,
+        signal,
+        onProgress,
+    } = options;
 
     const baselineDate = addDays(startDate, -1);
     const requiredDates = enumerateDates(baselineDate, endDate);
@@ -206,7 +226,8 @@ const fetchDailyCounts = async (options: FetchDailyCountsOptions): Promise<Fetch
 
     const cachedCounts = readUserNamespaceCache(username, namespaceId, tzOffset);
     const rawAllTimeCache = forceRefresh ? null : readAllTimeCache(username, namespaceId, tzOffset);
-    const validAllTime = rawAllTimeCache && rawAllTimeCache.coveredThrough < todayKey ? rawAllTimeCache : null;
+    const validAllTime =
+        rawAllTimeCache && rawAllTimeCache.coveredThrough < todayKey ? rawAllTimeCache : null;
     const { missingRanges, cachedDays } = findMissingDateRanges(
         requiredDates,
         cachedCounts,
@@ -312,22 +333,26 @@ const fetchDailyCounts = async (options: FetchDailyCountsOptions): Promise<Fetch
  * @param options 查询与进度回调选项
  * @returns 稀疏每日计数映射、实际起止日期与请求统计
  */
-const fetchAllTimeCounts = async (options: FetchAllTimeCountsOptions): Promise<FetchAllTimeCountsResult> => {
+const fetchAllTimeCounts = async (
+    options: FetchAllTimeCountsOptions,
+): Promise<FetchAllTimeCountsResult> => {
     const { username, namespaceId, todayKey, forceRefresh, signal, onProgress } = options;
     const tzOffset = new Date().getTimezoneOffset();
 
     const rawAllTimeCache = forceRefresh ? null : readAllTimeCache(username, namespaceId, tzOffset);
-    const validCache = rawAllTimeCache && rawAllTimeCache.coveredThrough < todayKey ? rawAllTimeCache : null;
+    const validCache =
+        rawAllTimeCache && rawAllTimeCache.coveredThrough < todayKey ? rawAllTimeCache : null;
 
     const counts: Record<string, number> = validCache ? { ...validCache.nonZeroCounts } : {};
-    const historyNonZero: Record<string, number> = validCache ? { ...validCache.nonZeroCounts } : {};
+    const historyNonZero: Record<string, number> = validCache
+        ? { ...validCache.nonZeroCounts }
+        : {};
     let earliestDate: string | null = validCache?.firstEditDate ?? null;
     let earliestHistoryDate: string | null = validCache?.firstEditDate ?? null;
 
-    const cachedDays =
-        validCache && validCache.firstEditDate
-            ? diffDaysInclusive(validCache.firstEditDate, validCache.coveredThrough)
-            : 0;
+    const cachedDays = validCache?.firstEditDate
+        ? diffDaysInclusive(validCache.firstEditDate, validCache.coveredThrough)
+        : 0;
     const fetchStartDate = validCache ? addDays(validCache.coveredThrough, 1) : null;
 
     let fetchedEdits = 0;
@@ -422,4 +447,9 @@ const fetchAllTimeCounts = async (options: FetchAllTimeCountsOptions): Promise<F
 };
 
 export { fetchAllTimeCounts, fetchDailyCounts, getNamespaceOptions, isAbortError, resolveUsername };
-export type { FetchAllTimeCountsOptions, FetchAllTimeCountsResult, FetchDailyCountsOptions, FetchDailyCountsResult };
+export type {
+    FetchAllTimeCountsOptions,
+    FetchAllTimeCountsResult,
+    FetchDailyCountsOptions,
+    FetchDailyCountsResult,
+};

@@ -8,7 +8,9 @@ interface LibDiscussionUtil {
      * @param filterClasses 正文含这些 class 的段落会被跳过
      * @returns 标题元素与对应锚点 id；锚点 id 缺失时为 `undefined`
      */
-    getDiscussionHeader(filterClasses?: string[]): { self: JQuery; sectionTitle: string | undefined }[];
+    getDiscussionHeader(
+        filterClasses?: string[],
+    ): Array<{ self: JQuery; sectionTitle: string | undefined }>;
 
     /**
      * 注册内容变化（DiscussionTools 重绘等）后的回调。

@@ -3,8 +3,15 @@ import { api } from '@/shared/api';
 import { log } from '@/shared/notifications';
 
 (() => {
-    const { wgNamespaceNumber, wgRevisionId, wgArticleId, wgIsArticle, wgUserName, wgRelevantUserName, wgPageName } =
-        mw.config.get();
+    const {
+        wgNamespaceNumber,
+        wgRevisionId,
+        wgArticleId,
+        wgIsArticle,
+        wgUserName,
+        wgRelevantUserName,
+        wgPageName,
+    } = mw.config.get();
 
     if (
         wgNamespaceNumber !== 2 ||
@@ -27,14 +34,14 @@ import { log } from '@/shared/notifications';
             .then(() => {
                 log.info('清理');
             })
-            .catch((error) => {
+            .catch(error => {
                 log.error('CleanUserpage', error);
             });
     };
 
     mw.util
         .addPortletLink('p-cactions', '#', '清空页面', 'clear-userpage', '清空页面', 'r')
-        ?.addEventListener('click', (e) => {
+        ?.addEventListener('click', e => {
             e.preventDefault();
             void clearUserpage();
         });

@@ -24,7 +24,9 @@ const resolveApi = (instance?: mw.Api): mw.Api => instance ?? (defaultApi ??= ne
  * @param promise mw.Api 返回的 promise
  * @returns 成功值类型为 T、其余参数不变的那个 promise
  */
-const typed = <T>(promise: mw.Api.AbortablePromise): ApiPromise<T> => promise as unknown as ApiPromise<T>;
+const typed = <T>(promise: mw.Api.AbortablePromise): ApiPromise<T> =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- mw.Api 返回宽类型，此处为全项目唯一响应类型收窄点
+    promise as unknown as ApiPromise<T>;
 
 /**
  * 站内 Action API 客户端，全项目唯一的请求入口。

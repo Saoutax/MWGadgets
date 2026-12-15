@@ -2,7 +2,7 @@ const collectAttrs = (selectors: Array<[string, string]>) => {
     const result = new Set<string>();
 
     selectors.forEach(([selector, attr]) =>
-        document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
+        document.querySelectorAll<HTMLElement>(selector).forEach(el => {
             const val = el.getAttribute(attr);
             if (val) {
                 result.add(val);

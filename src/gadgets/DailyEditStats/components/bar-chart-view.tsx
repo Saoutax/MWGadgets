@@ -1,6 +1,6 @@
 import type { FunctionalComponent } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { MULTI_YEAR_THRESHOLD_DAYS, formatShortDate, getWeekdayLabel } from '../date';
+import { formatShortDate, getWeekdayLabel, MULTI_YEAR_THRESHOLD_DAYS } from '../date';
 import { aggregateMonthlyStats, formatDelta } from '../stats';
 import type { DailyStat, MonthlyStat } from '../types';
 
@@ -80,13 +80,21 @@ const formatMonthDetail = (stat: MonthlyStat): string => {
     return `${stat.month} · ${stat.count.toLocaleString()} 次编辑（活跃 ${stat.activeDays} / ${stat.totalDays} 天）${deltaText}`;
 };
 
-const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount, selectedDate, onSelectDate }) => {
+const BarChartView: FunctionalComponent<BarChartViewProps> = ({
+    stats,
+    maxCount,
+    selectedDate,
+    onSelectDate,
+}) => {
     const [hoveredStat, setHoveredStat] = useState<DailyStat | null>(null);
     const [hoveredMonth, setHoveredMonth] = useState<MonthlyStat | null>(null);
 
     const isMonthly = stats.length > MULTI_YEAR_THRESHOLD_DAYS;
 
-    const monthlyStats = useMemo(() => (isMonthly ? aggregateMonthlyStats(stats) : []), [isMonthly, stats]);
+    const monthlyStats = useMemo(
+        () => (isMonthly ? aggregateMonthlyStats(stats) : []),
+        [isMonthly, stats],
+    );
 
     // 点击按月聚合柱条时，定位至该月编辑数最高的一天（便于与明细表及热力图联动）。
     const representativeDateByMonth = useMemo(() => {
@@ -97,7 +105,11 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
         for (const stat of stats) {
             const month = stat.date.slice(0, 7);
             const current = map.get(month);
-            if (!current || stat.count > current.count || (stat.count === current.count && stat.date > current.date)) {
+            if (
+                !current ||
+                stat.count > current.count ||
+                (stat.count === current.count && stat.date > current.date)
+            ) {
                 map.set(month, stat);
             }
         }
@@ -105,13 +117,19 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
     }, [isMonthly, stats]);
 
     const selectedStat = useMemo(
-        () => (!isMonthly && selectedDate ? (stats.find((item) => item.date === selectedDate) ?? null) : null),
+        () =>
+            !isMonthly && selectedDate
+                ? (stats.find(item => item.date === selectedDate) ?? null)
+                : null,
         [isMonthly, selectedDate, stats],
     );
 
     const selectedMonthKey = isMonthly && selectedDate ? selectedDate.slice(0, 7) : null;
     const selectedMonthStat = useMemo(
-        () => (selectedMonthKey ? (monthlyStats.find((item) => item.month === selectedMonthKey) ?? null) : null),
+        () =>
+            selectedMonthKey
+                ? (monthlyStats.find(item => item.month === selectedMonthKey) ?? null)
+                : null,
         [monthlyStats, selectedMonthKey],
     );
 
@@ -139,7 +157,12 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
                         : `已按月聚合展示（共 ${monthlyStats.length} 个月）· 悬停或点击柱条查看当月编辑数`}
                 </div>
 
-                <div class="des-barchart-scroller" tabIndex={0} role="region" aria-label="每月编辑数柱状图">
+                <div
+                    class="des-barchart-scroller"
+                    tabIndex={0}
+                    role="region"
+                    aria-label="每月编辑数柱状图"
+                >
                     <svg
                         class="des-barchart-svg"
                         width={svgWidth}
@@ -148,7 +171,7 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
                         role="img"
                         aria-label="每月编辑次数趋势柱状图"
                     >
-                        {yTicks.map((tick) => {
+                        {yTicks.map(tick => {
                             const y = PAD_TOP + PLOT_HEIGHT - (tick / yMax) * PLOT_HEIGHT;
                             return (
                                 <g key={tick}>
@@ -159,7 +182,12 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
                                         x2={svgWidth - padRight}
                                         y2={y}
                                     />
-                                    <text class="des-barchart-ylabel" x={padLeft - 8} y={y + 4} text-anchor="end">
+                                    <text
+                                        class="des-barchart-ylabel"
+                                        x={padLeft - 8}
+                                        y={y + 4}
+                                        text-anchor="end"
+                                    >
                                         {tick}
                                     </text>
                                 </g>
@@ -205,7 +233,7 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
                                         setHoveredMonth(null);
                                     }}
                                     onClick={handlePickMonth}
-                                    onKeyDown={(event) => {
+                                    onKeyDown={event => {
                                         if (event.key === 'Enter' || event.key === ' ') {
                                             event.preventDefault();
                                             handlePickMonth();
@@ -267,10 +295,17 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
     return (
         <div class="des-barchart">
             <div class="des-chart-readout" aria-live="polite">
-                {activeStat ? formatBarDetail(activeStat) : '悬停或点击柱条查看当日编辑数与较前日增减'}
+                {activeStat
+                    ? formatBarDetail(activeStat)
+                    : '悬停或点击柱条查看当日编辑数与较前日增减'}
             </div>
 
-            <div class="des-barchart-scroller" tabIndex={0} role="region" aria-label="每日编辑数柱状图">
+            <div
+                class="des-barchart-scroller"
+                tabIndex={0}
+                role="region"
+                aria-label="每日编辑数柱状图"
+            >
                 <svg
                     class="des-barchart-svg"
                     width={svgWidth}
@@ -279,12 +314,23 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
                     role="img"
                     aria-label="每日编辑次数趋势柱状图"
                 >
-                    {yTicks.map((tick) => {
+                    {yTicks.map(tick => {
                         const y = PAD_TOP + PLOT_HEIGHT - (tick / yMax) * PLOT_HEIGHT;
                         return (
                             <g key={tick}>
-                                <line class="des-barchart-grid" x1={padLeft} y1={y} x2={svgWidth - padRight} y2={y} />
-                                <text class="des-barchart-ylabel" x={padLeft - 8} y={y + 4} text-anchor="end">
+                                <line
+                                    class="des-barchart-grid"
+                                    x1={padLeft}
+                                    y1={y}
+                                    x2={svgWidth - padRight}
+                                    y2={y}
+                                />
+                                <text
+                                    class="des-barchart-ylabel"
+                                    x={padLeft - 8}
+                                    y={y + 4}
+                                    text-anchor="end"
+                                >
                                     {tick}
                                 </text>
                             </g>
@@ -326,7 +372,7 @@ const BarChartView: FunctionalComponent<BarChartViewProps> = ({ stats, maxCount,
                                 onClick={() => {
                                     onSelectDate(stat.date);
                                 }}
-                                onKeyDown={(event) => {
+                                onKeyDown={event => {
                                     if (event.key === 'Enter' || event.key === ' ') {
                                         event.preventDefault();
                                         onSelectDate(stat.date);

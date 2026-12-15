@@ -10,7 +10,7 @@ import { log } from '@/shared/notifications';
         return;
     }
 
-    const newPageName = wgPageName.substring(slashIndex + 1);
+    const newPageName = wgPageName.slice(slashIndex + 1);
 
     const moveToMain = async () => {
         await api
@@ -26,14 +26,14 @@ import { log } from '@/shared/notifications';
             .then(() => {
                 log.info('移动');
             })
-            .catch((error) => {
+            .catch(error => {
                 log.error('DraftToMain', error);
             });
     };
 
     mw.util
         .addPortletLink('p-cactions', '#', '快速转正', 'move-to-main', '快速转正', 'q')
-        ?.addEventListener('click', (e) => {
+        ?.addEventListener('click', e => {
             e.preventDefault();
             void moveToMain();
         });

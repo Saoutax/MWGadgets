@@ -5,7 +5,10 @@ import type { Artifact } from './bundle';
 
 const removeOptions = { recursive: true, force: true, maxRetries: 5, retryDelay: 100 } as const;
 const retryCodes = new Set(['EPERM', 'EBUSY', 'EACCES', 'ENOTEMPTY']);
-const codeOf = (error: unknown): string | undefined => (error as NodeJS.ErrnoException | undefined)?.code;
+const codeOf = (error: unknown): string | undefined =>
+    typeof error === 'object' && error !== null && 'code' in error && typeof error.code === 'string'
+        ? error.code
+        : undefined;
 
 const directoryExists = async (path: string): Promise<boolean> => {
     try {
@@ -63,6 +66,7 @@ const replaceDirectory = async (staging: string, dist: string, backup: string): 
                 throw new AggregateError(
                     [error, rollbackError],
                     `Could not replace dist/ or restore the previous files. The backup is at ${backup}`,
+                    { cause: rollbackError },
                 );
             }
         }
@@ -96,7 +100,10 @@ const publishArtifacts = async (dist: string, artifacts: readonly Artifact[]): P
         await mkdir(lock);
     } catch (error) {
         if (codeOf(error) === 'EEXIST') {
-            throw new Error(`Another build is replacing dist/, or a stale lock remains at ${lock}`, { cause: error });
+            throw new Error(
+                `Another build is replacing dist/, or a stale lock remains at ${lock}`,
+                { cause: error },
+            );
         }
         throw error;
     }

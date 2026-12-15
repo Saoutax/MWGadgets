@@ -1,27 +1,33 @@
+const protectText = (type: string[] | undefined) => {
+    const protect = type?.[0] ?? '';
+    switch (protect) {
+        case 'sysop':
+            return ' [Sysop]';
+        case 'patrolleredit':
+            return ' [Patroller]';
+        case 'techedit':
+            return ' [Techeditor]';
+        case 'extendedconfirmed':
+            return ' [Extendedconfirmed]';
+        case 'autoconfirmed':
+            return ' [Autoconfirmed]';
+        default:
+            return '';
+    }
+};
+
 (() => {
-    const { wgRestrictionEdit, wgRestrictionMove, wgRevisionId, wgArticleId, wgIsProbablyEditable } = mw.config.get();
+    const {
+        wgRestrictionEdit,
+        wgRestrictionMove,
+        wgRevisionId,
+        wgArticleId,
+        wgIsProbablyEditable,
+    } = mw.config.get();
 
     if ((wgRevisionId === 0 && wgArticleId === 0) || !(wgRestrictionEdit && wgRestrictionMove)) {
         return;
     }
-
-    const protectText = (type: string[] | undefined) => {
-        const protect = type?.[0] ?? '';
-        switch (protect) {
-            case 'sysop':
-                return ' [Sysop]';
-            case 'patrolleredit':
-                return ' [Patroller]';
-            case 'techedit':
-                return ' [Techeditor]';
-            case 'extendedconfirmed':
-                return ' [Extendedconfirmed]';
-            case 'autoconfirmed':
-                return ' [Autoconfirmed]';
-            default:
-                return '';
-        }
-    };
 
     if (wgRestrictionEdit) {
         const editButton = wgIsProbablyEditable
@@ -31,6 +37,8 @@
     }
 
     if (wgRestrictionMove) {
-        document.querySelector('#ca-move a')?.insertAdjacentHTML('beforeend', protectText(wgRestrictionMove));
+        document
+            .querySelector('#ca-move a')
+            ?.insertAdjacentHTML('beforeend', protectText(wgRestrictionMove));
     }
 })();
