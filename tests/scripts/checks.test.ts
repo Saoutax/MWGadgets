@@ -72,3 +72,25 @@ test('gadget boundaries catch aliases and relative imports without blocking loca
     expect(problems.some(problem => problem.endsWith('../Two/index'))).toBe(true);
     expect(problems.some(problem => problem.endsWith('@/gadgets/One/local'))).toBe(true);
 });
+
+test('gadget boundaries cover literal dynamic imports, type imports and re-exports', async () => {
+    const root = await temporaryDirectory();
+    const one = join(root, 'gadgets', 'One');
+    await mkdir(one, { recursive: true });
+    await mkdir(join(root, 'gadgets', 'Two'));
+    await writeFile(
+        join(one, 'index.ts'),
+        [
+            "const load = () => import('../Two/dynamic');",
+            "type Value = import('../Two/type').Value;",
+            "export * from '../Two/reexport';",
+            `const ignored = "import('../Two/not-a-module')";`,
+        ].join('\n'),
+    );
+
+    expect((await checkBoundaries(root)).map(problem => problem.split(': ').at(-1))).toEqual([
+        '../Two/dynamic',
+        '../Two/type',
+        '../Two/reexport',
+    ]);
+});
