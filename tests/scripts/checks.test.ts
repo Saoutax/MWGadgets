@@ -29,7 +29,7 @@ test('discovers only a single index entry per gadget', async () => {
 });
 
 test('an empty gadget tree cannot cause dist to be cleared', async () => {
-    await expect(loadGadgets(await temporaryDirectory())).rejects.toThrow('未找到任何小工具');
+    await expect(loadGadgets(await temporaryDirectory())).rejects.toThrow('No gadgets found.');
 });
 
 test('scope check is read-only; updating preserves unrelated settings', async () => {
@@ -43,7 +43,7 @@ test('scope check is read-only; updating preserves unrelated settings', async ()
     const before = '{"other":true,"conventionalCommits.scopes":["Old"]}';
     await writeFile(project.settings, before);
 
-    await expect(syncScopes(project, true)).rejects.toThrow('不同步');
+    await expect(syncScopes(project, true)).rejects.toThrow('out of sync');
     expect(await readFile(project.settings, 'utf8')).toBe(before);
     await expect(syncScopes(project, false)).resolves.toBe(true);
     expect(JSON.parse(await readFile(project.settings, 'utf8'))).toEqual({

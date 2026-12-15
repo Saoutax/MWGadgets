@@ -10,13 +10,13 @@ const validateArtifacts = (gadget: Gadget, artifacts: readonly Artifact[]): void
     const expected = expectedArtifacts(gadget);
     const names = new Set(artifacts.map(({ name }) => name));
     if (names.size !== artifacts.length) {
-        throw new Error(`${gadget.name}: 产物重名`);
+        throw new Error(`${gadget.name}: Duplicate artifact names.`);
     }
     if (names.size !== expected.length || expected.some((name) => !names.has(name))) {
-        throw new Error(`${gadget.name}: 期望 ${expected.join('、')}，实际得到 ${[...names].join('、') || '0 个文件'}`);
+        throw new Error(`${gadget.name}: Expected ${expected.join(', ')}; got ${[...names].join(', ') || 'no files'}.`);
     }
     if (artifacts.some(({ content }) => content.length === 0)) {
-        throw new Error(`${gadget.name}: 产物为空`);
+        throw new Error(`${gadget.name}: An artifact is empty.`);
     }
 };
 
@@ -36,7 +36,6 @@ const bundleGadget = async (project: Project, gadget: Gadget): Promise<Artifact[
     const result = await build({
         root: project.root,
         configFile: false,
-        logLevel: 'warn',
         plugins: gadget.kind === 'script' ? [libInjectCss()] : [],
         resolve: {
             alias: [
@@ -59,7 +58,7 @@ const bundleGadget = async (project: Project, gadget: Gadget): Promise<Artifact[
 
     const bundles = Array.isArray(result) ? result : [result];
     if (bundles.length !== 1 || !bundles[0] || !('output' in bundles[0])) {
-        throw new Error(`${gadget.name}: 期望一份 Vite 构建输出`);
+        throw new Error(`${gadget.name}: Expected a single Vite output bundle.`);
     }
     const artifacts = bundles[0].output.map<Artifact>((output) => ({
         name: output.fileName,

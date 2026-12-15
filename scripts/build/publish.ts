@@ -10,7 +10,7 @@ const codeOf = (error: unknown): string | undefined => (error as NodeJS.ErrnoExc
 const directoryExists = async (path: string): Promise<boolean> => {
     try {
         if (!(await lstat(path)).isDirectory()) {
-            throw new Error(`不是普通目录：${path}`);
+            throw new Error(`Not a regular directory: ${path}`);
         }
         return true;
     } catch (error) {
@@ -40,7 +40,7 @@ const removeIfPossible = async (path: string): Promise<void> => {
     try {
         await rm(path, removeOptions);
     } catch (error) {
-        console.warn(`未能清理构建临时目录 ${path}：`, error);
+        console.warn(`Could not remove temporary build directory ${path}:`, error);
     }
 };
 
@@ -60,7 +60,10 @@ const replaceDirectory = async (staging: string, dist: string, backup: string): 
             try {
                 await move(backup, dist);
             } catch (rollbackError) {
-                throw new AggregateError([error, rollbackError], `交换和回滚失败，旧产物保留在 ${backup}`);
+                throw new AggregateError(
+                    [error, rollbackError],
+                    `Could not replace dist/ or restore the previous files. The backup is at ${backup}`,
+                );
             }
         }
         throw error;
@@ -70,16 +73,16 @@ const replaceDirectory = async (staging: string, dist: string, backup: string): 
 
 const validatePublishPlan = (artifacts: readonly Artifact[]): void => {
     if (!artifacts.length) {
-        throw new Error('不能发布空的产物目录');
+        throw new Error('Cannot replace dist/ with an empty output.');
     }
     const names = new Set<string>();
     for (const { name } of artifacts) {
         if (!/^[A-Za-z][\w-]*\.min\.(?:js(?:\.map)?|css)$/.test(name)) {
-            throw new Error(`无效的产物文件名：${name}`);
+            throw new Error(`Invalid artifact name: ${name}`);
         }
         const key = name.toLowerCase();
         if (names.has(key)) {
-            throw new Error(`不同小工具生成了同名产物：${name}`);
+            throw new Error(`Duplicate artifact name across gadgets: ${name}`);
         }
         names.add(key);
     }
@@ -93,7 +96,7 @@ const publishArtifacts = async (dist: string, artifacts: readonly Artifact[]): P
         await mkdir(lock);
     } catch (error) {
         if (codeOf(error) === 'EEXIST') {
-            throw new Error(`另一个构建正在替换 dist/，或留下了构建锁：${lock}`, { cause: error });
+            throw new Error(`Another build is replacing dist/, or a stale lock remains at ${lock}`, { cause: error });
         }
         throw error;
     }

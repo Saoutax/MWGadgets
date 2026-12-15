@@ -30,7 +30,7 @@ const checkBoundaries = async (root: string): Promise<string[]> => {
         const source = await readFile(filename, 'utf8');
         for (const { fileName } of preProcessFile(source, true, true).importedFiles) {
             if (crossesBoundary(filename, fileName, root)) {
-                problems.push(`${file}: 不可导入其他小工具内部文件 ${fileName}`);
+                problems.push(`${file}: Cannot import a private module from another gadget: ${fileName}`);
             }
         }
     }

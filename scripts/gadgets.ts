@@ -22,12 +22,14 @@ const discoverGadgets = async (root: string): Promise<ResolvedGadgets> => {
 
     for (const name of names) {
         if (!/^[A-Za-z][\w-]*$/.test(name)) {
-            problems.push(`${name}: 工具名称应以英文字母开头，只含字母、数字、下划线或连字符`);
+            problems.push(
+                `${name}: Gadget names must start with a letter and contain only letters, digits, underscores, or hyphens.`,
+            );
             continue;
         }
         const key = name.toLowerCase();
         if (seen.has(key)) {
-            problems.push(`${name}: 工具名称不能只靠大小写区分`);
+            problems.push(`${name}: Gadget names must not differ only by case.`);
         }
         seen.add(key);
 
@@ -39,7 +41,7 @@ const discoverGadgets = async (root: string): Promise<ResolvedGadgets> => {
         const [entry] = entries;
         if (!entry || entries.length !== 1) {
             problems.push(
-                `${name}: 需要且只能有一个入口（index.ts、index.tsx 或 index.scss），找到 ${entries.join('、') || '0 个'}`,
+                `${name}: Expected exactly one entry (index.ts, index.tsx, or index.scss); found ${entries.join(', ') || 'none'}.`,
             );
             continue;
         }
@@ -54,7 +56,7 @@ const loadGadgets = async (root: string): Promise<Gadget[]> => {
         throw new Error(problems.join('\n'));
     }
     if (!gadgets.length) {
-        throw new Error('未找到任何小工具');
+        throw new Error('No gadgets found.');
     }
     return gadgets;
 };

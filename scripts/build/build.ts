@@ -17,7 +17,10 @@ const buildProject = async (project: Project): Promise<BuildSummary> => {
         }
     }
     if (failures.length) {
-        throw new AggregateError(failures, `${failures.length} 个小工具构建失败，未替换 dist/`);
+        throw new AggregateError(
+            failures,
+            `Failed to build ${failures.length} of ${gadgets.length} gadgets. dist/ was not changed.`,
+        );
     }
     await publishArtifacts(project.dist, artifacts);
     return { gadgets: gadgets.length, artifacts: artifacts.length };

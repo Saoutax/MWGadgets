@@ -50,7 +50,7 @@ test('a held publish lock leaves the existing dist untouched', async () => {
     await writeFile(join(dist, 'Old.min.js'), 'old');
     await mkdir(join(root, '.dist-lock'));
 
-    await expect(publishArtifacts(dist, [artifact])).rejects.toThrow('构建锁');
+    await expect(publishArtifacts(dist, [artifact])).rejects.toThrow('stale lock');
     expect(await readdir(dist)).toEqual(['Old.min.js']);
     expect((await readdir(root)).sort()).toEqual(['.dist-lock', 'dist']);
 });
@@ -58,10 +58,12 @@ test('a held publish lock leaves the existing dist untouched', async () => {
 test('rejects unsafe, duplicate and empty publish plans before touching dist', async () => {
     const root = await temporaryDirectory();
     const dist = join(root, 'dist');
-    await expect(publishArtifacts(dist, [])).rejects.toThrow(/空/);
-    await expect(publishArtifacts(dist, [{ ...artifact, name: '../Current.min.js' }])).rejects.toThrow(/无效/);
+    await expect(publishArtifacts(dist, [])).rejects.toThrow(/empty output/);
+    await expect(publishArtifacts(dist, [{ ...artifact, name: '../Current.min.js' }])).rejects.toThrow(
+        /Invalid artifact name/,
+    );
     await expect(
         publishArtifacts(dist, [artifact, { ...artifact, name: artifact.name.toLowerCase() }]),
-    ).rejects.toThrow(/同名/);
+    ).rejects.toThrow(/Duplicate artifact name/);
     expect(await readdir(root)).toEqual([]);
 });

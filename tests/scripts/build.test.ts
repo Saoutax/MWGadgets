@@ -13,8 +13,8 @@ test('rejects missing, unexpected, empty and duplicate artifacts', () => {
     const map = { name: 'Demo.min.js.map', content: '{}' };
     expect(() => validateArtifacts(gadget, [js, map])).not.toThrow();
     expect(() => validateArtifacts(gadget, [js])).toThrow(/min\.js\.map/);
-    expect(() => validateArtifacts(gadget, [js, js])).toThrow(/重名/);
-    expect(() => validateArtifacts(gadget, [js, { ...map, content: '' }])).toThrow(/为空/);
+    expect(() => validateArtifacts(gadget, [js, js])).toThrow(/Duplicate artifact names/);
+    expect(() => validateArtifacts(gadget, [js, { ...map, content: '' }])).toThrow(/artifact is empty/);
     expect(() => validateArtifacts(gadget, [js, map, { name: 'unexpected.css', content: 'css' }])).toThrow(
         /unexpected/,
     );
@@ -26,7 +26,7 @@ test.each(['CleanPreload', 'DailyEditStats', 'DisambigLinks'])(
         const project = projectAt();
         const gadget = (await loadGadgets(project.gadgets)).find((item) => item.name === name);
         if (!gadget) {
-            throw new Error(`缺少测试小工具 ${name}`);
+            throw new Error(`Missing test gadget ${name}`);
         }
         const artifacts = await bundleGadget(project, gadget);
         if (gadget.kind === 'style') {
@@ -61,7 +61,7 @@ test('a failed gadget prevents publication even if another gadget built successf
     await mkdir(project.dist);
     await writeFile(join(project.dist, 'Before.min.js'), 'unchanged');
 
-    await expect(buildProject(project)).rejects.toThrow(/1 个小工具构建失败/);
+    await expect(buildProject(project)).rejects.toThrow(/Failed to build 1 of 2 gadgets/);
     expect(await readdir(project.dist)).toEqual(['Before.min.js']);
     expect(await readFile(join(project.dist, 'Before.min.js'), 'utf8')).toBe('unchanged');
     expect((await readdir(project.root)).sort()).toEqual(['dist', 'src']);
