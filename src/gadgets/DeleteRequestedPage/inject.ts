@@ -28,7 +28,10 @@ const injectButtons = (): void => {
         if (!$bracket.length) {
             continue;
         }
-        const button = $('<a>').attr('href', 'javascript:void(0);').prop('draggable', false).addClass('lr-drp-link');
+        const button = $('<a>')
+            .attr('href', 'javascript:void(0);')
+            .prop('draggable', false)
+            .addClass('lr-drp-link');
         if (deletedTitles.has(title)) {
             markDeleted(button);
         } else {
@@ -57,7 +60,7 @@ const injectButtons = (): void => {
                     button.removeClass('lr-drp-running');
                 }
             };
-            button.text(wgULS('删除', '刪除')).on('click', (event) => {
+            button.text(wgULS('删除', '刪除')).on('click', event => {
                 event.preventDefault();
                 event.stopPropagation();
                 void requestDelete();

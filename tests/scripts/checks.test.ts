@@ -17,14 +17,18 @@ test('discovers only a single index entry per gadget', async () => {
         ['invalid name', ['index.ts']],
     ] as const) {
         await mkdir(join(root, name));
-        await Promise.all(files.map((file) => writeFile(join(root, name, file), '')));
+        await Promise.all(files.map(file => writeFile(join(root, name, file), '')));
     }
     const { gadgets, problems } = await discoverGadgets(root);
     expect(gadgets.map(({ name, kind }) => [name, kind])).toEqual([
         ['Script', 'script'],
         ['Style', 'style'],
     ]);
-    expect(problems.map((problem) => problem.split(':')[0])).toEqual(['Ambiguous', 'Legacy', 'invalid name']);
+    expect(problems.map(problem => problem.split(':')[0])).toEqual([
+        'Ambiguous',
+        'Legacy',
+        'invalid name',
+    ]);
     await expect(loadGadgets(root)).rejects.toThrow(/Ambiguous/);
 });
 
@@ -65,6 +69,6 @@ test('gadget boundaries catch aliases and relative imports without blocking loca
     await writeFile(join(root, 'shared', 'api.ts'), "export { fn } from '@/gadgets/One/local';");
     const problems = await checkBoundaries(root);
     expect(problems).toHaveLength(2);
-    expect(problems.some((problem) => problem.endsWith('../Two/index'))).toBe(true);
-    expect(problems.some((problem) => problem.endsWith('@/gadgets/One/local'))).toBe(true);
+    expect(problems.some(problem => problem.endsWith('../Two/index'))).toBe(true);
+    expect(problems.some(problem => problem.endsWith('@/gadgets/One/local'))).toBe(true);
 });

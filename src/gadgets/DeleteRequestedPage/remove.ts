@@ -1,4 +1,4 @@
-import type { ApiBcErrorResponse, ApiDeleteResponse } from 'types-mediawiki-response';
+import type { ApiDeleteResponse } from 'types-mediawiki-response';
 import { api } from '@/shared/api';
 import type { DeletableRequestInfo } from './types';
 
@@ -22,8 +22,19 @@ const getDeleteApi = (isCommons: boolean): mw.ForeignApi | undefined => {
     if (!isCommons) {
         return undefined;
     }
-    commonsApi ||= new mw.ForeignApi('https://commons.moegirl.org.cn/api.php');
+    commonsApi ??= new mw.ForeignApi('https://commons.moegirl.org.cn/api.php');
     return commonsApi;
+};
+
+const getErrorInfo = (result: unknown): string | undefined => {
+    if (typeof result !== 'object' || result === null || !('error' in result)) {
+        return undefined;
+    }
+    const { error } = result;
+    if (typeof error !== 'object' || error === null || !('info' in error)) {
+        return undefined;
+    }
+    return typeof error.info === 'string' ? error.info : undefined;
 };
 
 /**
@@ -60,7 +71,7 @@ const runDeletion = async (info: DeletableRequestInfo): Promise<boolean> => {
     const isCommons = info.title.startsWith('cm:');
     const target = isCommons ? info.title.slice('cm:'.length) : info.title;
     const reasonText = [info.reason, info.detail]
-        .filter((value) => typeof value === 'string' && value !== '')
+        .filter(value => typeof value === 'string' && value !== '')
         .join('：');
     // 弹窗里展示纯文本理由；实际写进删除日志的摘要额外前置一条链回本讨论串的内链。
     const summary = `${buildBoardLink(info.sectionTitle, isCommons)}：${reasonText}`;
@@ -89,12 +100,12 @@ const runDeletion = async (info: DeletableRequestInfo): Promise<boolean> => {
             },
             getDeleteApi(isCommons),
         )
-        .catch((code: string, result?: unknown) => {
+        .catch((error: string, result?: unknown) => {
             // postWithToken 的失败回调带 (code, result) 两个参数，用 await/catch 只能拿到 code，
             // 这里补回 result.error.info 以便给出可读的错误提示。参数保持 unknown：拒绝载荷也可能
             // 是 http 等非错误信封形态。
-            const detail = (result as ApiBcErrorResponse | undefined)?.error.info;
-            throw new Error(detail ? `${code}：${detail}` : `${code}`);
+            const detail = getErrorInfo(result);
+            throw new Error(detail ? `${error}：${detail}` : error);
         });
     deletedTitles.add(info.title);
     mw.notify($('<span>').text(wgULS(`已删除【${target}】`, `已刪除【${target}】`)), {
@@ -111,7 +122,10 @@ const runDeletion = async (info: DeletableRequestInfo): Promise<boolean> => {
  * @param $button 按钮
  */
 const markDeleted = ($button: JQuery): void => {
-    $button.off('click').css({ color: '#72777d', cursor: 'default' }).text(wgULS('已删除', '已刪除'));
+    $button
+        .off('click')
+        .css({ color: '#72777d', cursor: 'default' })
+        .text(wgULS('已删除', '已刪除'));
 };
 
 export { deletedTitles, describeError, markDeleted, runDeletion };

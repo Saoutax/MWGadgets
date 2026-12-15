@@ -1,5 +1,5 @@
-import { render, h } from 'preact';
-import { UI } from './components/UI';
+import { h, render } from 'preact';
+import { UI } from './components/ui';
 import './style.scss';
 
 (() => {
@@ -9,7 +9,8 @@ import './style.scss';
         return;
     }
 
-    const target = document.querySelector('#mw-content-text') ?? document.querySelector('#bodyContent');
+    const target =
+        document.querySelector('#mw-content-text') ?? document.querySelector('#bodyContent');
 
     if (!target) {
         return;

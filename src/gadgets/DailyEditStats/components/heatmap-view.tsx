@@ -1,6 +1,11 @@
 import type { FunctionalComponent } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { MULTI_YEAR_THRESHOLD_DAYS, buildCalendarGrid, getWeekdayLabel, listYearsDescending } from '../date';
+import {
+    buildCalendarGrid,
+    getWeekdayLabel,
+    listYearsDescending,
+    MULTI_YEAR_THRESHOLD_DAYS,
+} from '../date';
 import { formatDelta, getHeatmapLevel } from '../stats';
 import type { DailyStat, DateRange, HeatmapLevel } from '../types';
 
@@ -89,7 +94,8 @@ const HeatmapView: FunctionalComponent<HeatmapViewProps> = ({
         }
     }, [isMultiYear, selectedDate, years]);
 
-    const activeYear = selectedYear !== null && years.includes(selectedYear) ? selectedYear : (years[0] ?? null);
+    const activeYear =
+        selectedYear !== null && years.includes(selectedYear) ? selectedYear : (years[0] ?? null);
 
     const displayRange = useMemo<DateRange>(() => {
         if (!isMultiYear || activeYear === null) {
@@ -124,14 +130,16 @@ const HeatmapView: FunctionalComponent<HeatmapViewProps> = ({
         return map;
     }, [grid.monthLabels]);
 
-    const activeStat = hoveredStat ?? (selectedDate ? (statByDate.get(selectedDate) ?? null) : null);
-    const activeYearSummary = activeYear !== null ? (yearSummaryByYear.get(activeYear) ?? null) : null;
+    const activeStat =
+        hoveredStat ?? (selectedDate ? (statByDate.get(selectedDate) ?? null) : null);
+    const activeYearSummary =
+        activeYear !== null ? (yearSummaryByYear.get(activeYear) ?? null) : null;
 
     return (
         <div class="des-heatmap">
             {isMultiYear && years.length > 0 && (
                 <div class="des-heatmap-years" role="group" aria-label="选择年份">
-                    {years.map((year) => {
+                    {years.map(year => {
                         const info = yearSummaryByYear.get(year);
                         const active = year === activeYear;
                         const yearTitle = info
@@ -157,10 +165,17 @@ const HeatmapView: FunctionalComponent<HeatmapViewProps> = ({
             )}
 
             <div class="des-chart-readout" aria-live="polite">
-                {activeStat ? formatCellDetail(activeStat) : '悬停或点击任意贡献格子查看当日编辑数与较前日增减'}
+                {activeStat
+                    ? formatCellDetail(activeStat)
+                    : '悬停或点击任意贡献格子查看当日编辑数与较前日增减'}
             </div>
 
-            <div class="des-heatmap-scroller" tabIndex={0} role="region" aria-label="GitHub 风格贡献日历热力图">
+            <div
+                class="des-heatmap-scroller"
+                tabIndex={0}
+                role="region"
+                aria-label="GitHub 风格贡献日历热力图"
+            >
                 <div class="des-heatmap-inner">
                     <div class="des-heatmap-weekdays" aria-hidden="true">
                         <div class="des-heatmap-month-spacer" />
@@ -174,7 +189,9 @@ const HeatmapView: FunctionalComponent<HeatmapViewProps> = ({
                     <div class="des-heatmap-columns">
                         <div
                             class="des-heatmap-months"
-                            style={{ gridTemplateColumns: `repeat(${grid.weeks.length}, var(--des-cell-size))` }}
+                            style={{
+                                gridTemplateColumns: `repeat(${grid.weeks.length}, var(--des-cell-size))`,
+                            }}
                             aria-hidden="true"
                         >
                             {grid.weeks.map((_, weekIndex) => (
@@ -186,11 +203,13 @@ const HeatmapView: FunctionalComponent<HeatmapViewProps> = ({
 
                         <div
                             class="des-heatmap-grid"
-                            style={{ gridTemplateColumns: `repeat(${grid.weeks.length}, var(--des-cell-size))` }}
+                            style={{
+                                gridTemplateColumns: `repeat(${grid.weeks.length}, var(--des-cell-size))`,
+                            }}
                         >
                             {grid.weeks.map((week, weekIndex) => (
                                 <div key={weekIndex} class="des-heatmap-week">
-                                    {week.map((cell) => {
+                                    {week.map(cell => {
                                         if (!cell.inRange || !cell.stat) {
                                             return (
                                                 <span
@@ -248,8 +267,13 @@ const HeatmapView: FunctionalComponent<HeatmapViewProps> = ({
                 </span>
                 <div class="des-heatmap-legend" aria-label="贡献热力图例">
                     <span>少</span>
-                    {HEATMAP_LEVELS.map((level) => (
-                        <span key={level} class="des-heatmap-swatch" data-level={String(level)} aria-hidden="true" />
+                    {HEATMAP_LEVELS.map(level => (
+                        <span
+                            key={level}
+                            class="des-heatmap-swatch"
+                            data-level={String(level)}
+                            aria-hidden="true"
+                        />
                     ))}
                     <span>多</span>
                 </div>

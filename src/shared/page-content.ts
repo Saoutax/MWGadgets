@@ -16,7 +16,7 @@ const getContent = async (titles = wgPageName): Promise<string> => {
         prop: 'revisions',
         rvprop: 'content',
     });
-    const pages = (res.query.pages ?? []) as QueryPage<'revisions'>[];
+    const pages = (res.query.pages ?? []) as Array<QueryPage<'revisions'>>;
     return pages[0]?.revisions?.[0]?.content ?? '';
 };
 

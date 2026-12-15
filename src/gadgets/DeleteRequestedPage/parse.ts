@@ -18,7 +18,7 @@ const LABEL_TO_KEY: Record<string, RequestKey> = {
  * @param label 原始标签文本
  * @returns 归一化后的标签
  */
-const normalizeLabel = (label: string): string => label.replace(/[:：\s]/gu, '');
+const normalizeLabel = (label: string): string => label.replaceAll(/[:：\s]/gu, '');
 
 /**
  * 归一化标签值，去掉前导冒号与空白并折叠内部空白。
@@ -29,7 +29,7 @@ const normalizeLabel = (label: string): string => label.replace(/[:：\s]/gu, ''
 const normalizeValue = (value: string): string =>
     value
         .replace(/^[\s:：]+/u, '')
-        .replace(/\s+/gu, ' ')
+        .replaceAll(/\s+/gu, ' ')
         .trim();
 
 /**
@@ -72,11 +72,11 @@ const findRequestList = ($root: JQuery): JQuery =>
     $root
         .find('ul')
         .add($root.filter('ul'))
-        .filter(
-            (_, ul) =>
-                $(ul)
-                    .children('li')
-                    .filter((_, li) => getKey(li) !== null).length > 0,
+        .filter((_, ul) =>
+            $(ul)
+                .children('li')
+                .toArray()
+                .some(li => getKey(li) !== null),
         )
         .first();
 
@@ -88,7 +88,11 @@ const findRequestList = ($root: JQuery): JQuery =>
  * @param header 所属讨论串标题元素
  * @returns 未命中「页面标题」或「申请理由」时返回 null
  */
-const parseList = (ul: Element, sectionTitle: string | undefined, header: Element): RequestInfo | null => {
+const parseList = (
+    ul: Element,
+    sectionTitle: string | undefined,
+    header: Element,
+): RequestInfo | null => {
     const info: RequestInfo = { sectionTitle, header };
     for (const li of $(ul).children('li').toArray()) {
         const key = getKey(li);
@@ -112,9 +116,11 @@ const parseAll = (filterClassess: string[]): RequestInfo[] =>
     window.libDiscussionUtil
         .getDiscussionHeader(filterClassess)
         .map(({ self, sectionTitle }) => {
-            const $list = findRequestList(self.nextUntil('h2, .mw-heading2').not('h2, .mw-heading2'));
+            const $list = findRequestList(
+                self.nextUntil('h2, .mw-heading2').not('h2, .mw-heading2'),
+            );
             return $list.length ? parseList($list[0]!, sectionTitle, self[0]!) : null;
         })
-        .filter((info) => info !== null);
+        .filter(info => info !== null);
 
 export { parseAll };

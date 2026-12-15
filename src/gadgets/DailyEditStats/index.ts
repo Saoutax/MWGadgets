@@ -1,5 +1,5 @@
 import { h, render } from 'preact';
-import { StatsDialog } from './components/StatsDialog';
+import { StatsDialog } from './components/stats-dialog';
 import './style.scss';
 
 (() => {
@@ -43,7 +43,14 @@ import './style.scss';
                 '查看个人每日编辑数与增长统计',
                 undefined,
                 '#pt-mycontris',
-            ) ?? mw.util.addPortletLink('p-tb', '#', '编辑统计', 'pt-daily-edit-stats', '查看个人每日编辑数与增长统计');
+            ) ??
+            mw.util.addPortletLink(
+                'p-tb',
+                '#',
+                '编辑统计',
+                'pt-daily-edit-stats',
+                '查看个人每日编辑数与增长统计',
+            );
 
         if (!link) {
             return;
@@ -64,7 +71,7 @@ import './style.scss';
             icon.setAttribute('aria-hidden', 'true');
         }
 
-        link.addEventListener('click', (event) => {
+        link.addEventListener('click', event => {
             event.preventDefault();
             openStatsDialog();
         });

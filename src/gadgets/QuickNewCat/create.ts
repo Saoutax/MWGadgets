@@ -15,8 +15,8 @@ const create = async (template: string, content: string = '') => {
             tags: 'Automation tool',
         });
         log.info('创建');
-    } catch (err) {
-        log.error('QuickNewCat', err);
+    } catch (error) {
+        log.error('QuickNewCat', error);
     }
 };
 

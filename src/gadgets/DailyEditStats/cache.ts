@@ -55,6 +55,16 @@ const resolveStorage = (override?: Storage): Storage | null => {
     }
 };
 
+const isCacheStore = (value: unknown): value is CacheStore =>
+    typeof value === 'object' &&
+    value !== null &&
+    'version' in value &&
+    value.version === 1 &&
+    'users' in value &&
+    typeof value.users === 'object' &&
+    value.users !== null &&
+    !Array.isArray(value.users);
+
 /**
  * 从 Storage 反序列化缓存结构；格式不合法时返回空仓库。
  *
@@ -71,16 +81,8 @@ const loadStore = (storage: Storage | null): CacheStore => {
             return { version: 1, users: {} };
         }
         const parsed: unknown = JSON.parse(raw);
-        if (
-            typeof parsed === 'object' &&
-            parsed !== null &&
-            'version' in parsed &&
-            parsed.version === 1 &&
-            'users' in parsed &&
-            typeof parsed.users === 'object' &&
-            parsed.users !== null
-        ) {
-            return parsed as CacheStore;
+        if (isCacheStore(parsed)) {
+            return parsed;
         }
     } catch {
         // 损坏数据或隐私模式限制时静默降级
@@ -183,7 +185,7 @@ const writeUserNamespaceCache = (
     const store = loadStore(storage);
     const existing = store.users[username];
     const entry: UserCacheEntry =
-        existing && existing.tzOffset === tzOffset
+        existing?.tzOffset === tzOffset
             ? existing
             : {
                   tzOffset,
@@ -229,16 +231,25 @@ const isValidAllTimeEntry = (raw: unknown): raw is AllTimeCacheEntry => {
     if (typeof raw !== 'object' || raw === null) {
         return false;
     }
-    if (!('coveredThrough' in raw) || typeof raw.coveredThrough !== 'string' || !isValidDateKey(raw.coveredThrough)) {
+    if (
+        !('coveredThrough' in raw) ||
+        typeof raw.coveredThrough !== 'string' ||
+        !isValidDateKey(raw.coveredThrough)
+    ) {
         return false;
     }
     if (
         !('firstEditDate' in raw) ||
-        (raw.firstEditDate !== null && (typeof raw.firstEditDate !== 'string' || !isValidDateKey(raw.firstEditDate)))
+        (raw.firstEditDate !== null &&
+            (typeof raw.firstEditDate !== 'string' || !isValidDateKey(raw.firstEditDate)))
     ) {
         return false;
     }
-    if (!('nonZeroCounts' in raw) || typeof raw.nonZeroCounts !== 'object' || raw.nonZeroCounts === null) {
+    if (
+        !('nonZeroCounts' in raw) ||
+        typeof raw.nonZeroCounts !== 'object' ||
+        raw.nonZeroCounts === null
+    ) {
         return false;
     }
     return true;
@@ -305,7 +316,7 @@ const writeAllTimeCache = (
     const store = loadStore(storage);
     const existing = store.users[username];
     const entry: UserCacheEntry =
-        existing && existing.tzOffset === tzOffset
+        existing?.tzOffset === tzOffset
             ? existing
             : {
                   tzOffset,
@@ -361,13 +372,15 @@ const findMissingDateRanges = (
     let cachedDays = 0;
     let rangeStart: string | null = null;
     let rangeEnd: string | null = null;
-    const validAllTimeCutoff = allTimeCoveredThrough && allTimeCoveredThrough < todayKey ? allTimeCoveredThrough : null;
+    const validAllTimeCutoff =
+        allTimeCoveredThrough && allTimeCoveredThrough < todayKey ? allTimeCoveredThrough : null;
 
     for (const date of requiredDates) {
         const isHit =
             !forceRefresh &&
             date < todayKey &&
-            (Object.hasOwn(cachedCounts, date) || (validAllTimeCutoff !== null && date <= validAllTimeCutoff));
+            (Object.hasOwn(cachedCounts, date) ||
+                (validAllTimeCutoff !== null && date <= validAllTimeCutoff));
         if (isHit) {
             cachedDays += 1;
             if (rangeStart !== null && rangeEnd !== null) {
@@ -378,9 +391,7 @@ const findMissingDateRanges = (
             continue;
         }
 
-        if (rangeStart === null) {
-            rangeStart = date;
-        }
+        rangeStart ??= date;
         rangeEnd = date;
     }
 

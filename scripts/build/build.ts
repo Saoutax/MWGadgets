@@ -1,9 +1,12 @@
 import { loadGadgets } from '../gadgets';
 import type { Project } from '../project';
-import { bundleGadget, type Artifact } from './bundle';
+import { type Artifact, bundleGadget } from './bundle';
 import { publishArtifacts } from './publish';
 
-type BuildSummary = { gadgets: number; artifacts: number };
+interface BuildSummary {
+    gadgets: number;
+    artifacts: number;
+}
 
 const buildProject = async (project: Project): Promise<BuildSummary> => {
     const gadgets = await loadGadgets(project.gadgets);
@@ -12,8 +15,8 @@ const buildProject = async (project: Project): Promise<BuildSummary> => {
     for (const gadget of gadgets) {
         try {
             artifacts.push(...(await bundleGadget(project, gadget)));
-        } catch (cause) {
-            failures.push(new Error(gadget.name, { cause }));
+        } catch (error) {
+            failures.push(new Error(gadget.name, { cause: error }));
         }
     }
     if (failures.length) {

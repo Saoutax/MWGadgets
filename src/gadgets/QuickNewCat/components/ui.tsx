@@ -1,7 +1,7 @@
 import { Button, PanelLayout } from 'ooui-react';
 import type { FunctionalComponent } from 'preact';
-import { work, character, music, vup, charainwork, real, author } from '../create';
-import { InputButton } from './InputButton';
+import { author, character, charainwork, music, real, vup, work } from '../create';
+import { InputButton } from './input-button';
 
 const UI: FunctionalComponent = () => (
     // 原版 OOUI 的 expanded 默认开启，会给面板加 oo-ui-panelLayout-expanded（absolute 铺满父容器）；
