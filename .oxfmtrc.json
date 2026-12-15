@@ -3,7 +3,8 @@
   "ignorePatterns": [
     "node_modules/",
     "dist/",
-    ".dist-staging/",
+    ".dist-staging-*/",
+    ".dist-lock/",
     ".dist-backup/",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",

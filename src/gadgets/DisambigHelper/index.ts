@@ -1,8 +1,8 @@
 import type { ApiEditResponse, ApiParseResponse } from 'types-mediawiki-response';
 import { api } from '@/shared/api';
-import { edit, editAll, link } from './modules/icon';
-import { msg } from './modules/message';
-import './modules/styles.scss';
+import { edit, editAll, link } from './icon';
+import { msg } from './message';
+import './style.scss';
 
 $(() => {
     const { wgIsArticle, wgPageContentModel, wgPageName } = mw.config.get();

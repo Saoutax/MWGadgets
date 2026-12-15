@@ -1,6 +1,6 @@
 import { h, render } from 'preact';
 import { StatsDialog } from './components/StatsDialog';
-import './styles/DailyEditStats.scss';
+import './style.scss';
 
 (() => {
     const { wgUserName, wgRelevantUserName } = mw.config.get(['wgUserName', 'wgRelevantUserName']);

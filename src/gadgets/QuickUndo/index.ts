@@ -1,4 +1,4 @@
-import { undo } from './modules/undo';
+import { undo } from './undo';
 
 (() => {
     const { wgAction, wgArticleId, wgIsProbablyEditable } = mw.config.get();

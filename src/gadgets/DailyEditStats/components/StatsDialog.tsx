@@ -1,15 +1,9 @@
 import type { FunctionalComponent } from 'preact';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import {
-    fetchAllTimeCounts,
-    fetchDailyCounts,
-    getNamespaceOptions,
-    isAbortError,
-    resolveUsername,
-} from '../modules/api';
-import { enumerateDates, getPresetDateRange, getTodayKey } from '../modules/date';
-import { buildDailyStats, computeSummary } from '../modules/stats';
-import type { ChartViewMode, DailyStat, DateRange, FetchProgress, PresetRange, RangeSelection } from '../modules/types';
+import { fetchAllTimeCounts, fetchDailyCounts, getNamespaceOptions, isAbortError, resolveUsername } from '../api';
+import { enumerateDates, getPresetDateRange, getTodayKey } from '../date';
+import { buildDailyStats, computeSummary } from '../stats';
+import type { ChartViewMode, DailyStat, DateRange, FetchProgress, PresetRange, RangeSelection } from '../types';
 import { BarChartView } from './BarChartView';
 import { DailyTable } from './DailyTable';
 import { FilterBar } from './FilterBar';

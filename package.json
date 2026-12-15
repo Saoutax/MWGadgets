@@ -15,7 +15,8 @@
   },
   "type": "module",
   "scripts": {
-    "build": "tsx ./scripts/build/index.ts",
+    "build": "tsc --build --noEmit && node --import tsx scripts/cli.ts build",
+    "check:boundaries": "node --import tsx scripts/cli.ts boundaries",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
     "lint": "pnpm run lint:js && pnpm run lint:css",
@@ -23,11 +24,13 @@
     "lint:css:fix": "stylelint src/**/*.css src/**/*.scss --fix",
     "lint:fix": "pnpm run lint:js:fix && pnpm run lint:css:fix",
     "lint:js": "oxlint",
-    "lint:js:fix": "oxlint --fix"
+    "lint:js:fix": "oxlint --fix",
+    "scopes": "node --import tsx scripts/cli.ts scopes",
+    "test": "vitest run",
+    "typecheck": "tsc --build --noEmit"
   },
   "dependencies": {
     "buffer": "^6.0.3",
-    "octokit": "^5.0.5",
     "ooui-react": "^1.0.1",
     "preact": "^11.3.0",
     "sass-embedded": "^1.100.0",
@@ -49,7 +52,8 @@
     "stylelint-config-standard-scss": "^17.0.0",
     "stylelint-scss": "^7.2.0",
     "types-mediawiki": "^2.1.0",
-    "types-mediawiki-response": "^1.1.1"
+    "types-mediawiki-response": "^1.1.1",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@11.8.0"
 }

@@ -1,8 +1,8 @@
 import type { FunctionalComponent, TargetedEvent } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { getWeekdayLabel } from '../modules/date';
-import { formatDelta, formatDeltaRate, sortDailyStats } from '../modules/stats';
-import type { DailyStat, TableSortKey } from '../modules/types';
+import { getWeekdayLabel } from '../date';
+import { formatDelta, formatDeltaRate, sortDailyStats } from '../stats';
+import type { DailyStat, TableSortKey } from '../types';
 
 /** 每日明细表格属性。 */
 interface DailyTableProps {

@@ -1,8 +1,8 @@
 import type { FunctionalComponent } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { MULTI_YEAR_THRESHOLD_DAYS, buildCalendarGrid, getWeekdayLabel, listYearsDescending } from '../modules/date';
-import { formatDelta, getHeatmapLevel } from '../modules/stats';
-import type { DailyStat, DateRange, HeatmapLevel } from '../modules/types';
+import { MULTI_YEAR_THRESHOLD_DAYS, buildCalendarGrid, getWeekdayLabel, listYearsDescending } from '../date';
+import { formatDelta, getHeatmapLevel } from '../stats';
+import type { DailyStat, DateRange, HeatmapLevel } from '../types';
 
 /** GitHub 风格贡献格子视图属性。 */
 interface HeatmapViewProps {
