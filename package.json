@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "buffer": "^6.0.3",
-    "ooui-react": "^1.0.1",
+    "ooui-react": "^1.1.0",
     "preact": "^11.3.0",
     "sass-embedded": "^1.109.0",
     "tsx": "^4.23.15",
