@@ -73,8 +73,8 @@ importers:
         specifier: ^7.5.0
         version: 7.5.0(stylelint@17.13.0(typescript@7.0.2))
       types-mediawiki:
-        specifier: ^2.1.0
-        version: 2.1.0
+        specifier: ^2.2.0
+        version: 2.2.0
       types-mediawiki-response:
         specifier: ^1.1.1
         version: 1.1.1
@@ -2038,15 +2038,15 @@ packages:
     engines: {node: '>=18.0.0'}
     hasBin: true
 
-  types-mediawiki-api@2.1.0:
-    resolution: {integrity: sha512-8atBno7W5oeSZlvTjZcYQ48YSDjwpwOkQtXezel1+hIpH0hbEIPSECkKiU3NsHjPhK0Do3DdY+sDhsZM2WFoFQ==}
+  types-mediawiki-api@2.2.0:
+    resolution: {integrity: sha512-SeQpwKbq+zax89d1Loek6vtZ9DJj8/hMMxgJutLog9sVGAMcj5YPbzS2QMgV/sQtxCiiZd34VIdUTDsXvyW5Mg==}
 
   types-mediawiki-response@1.1.1:
     resolution: {integrity: sha512-ayPHOGdUfcioiD/T56Ep8SfSs96eHSOwX0zYx4BZYR/SefuRp+HevJrAaX1SPI7jfayj90r+4A/c8L8TYPg9Vg==}
     engines: {node: '>=20'}
 
-  types-mediawiki@2.1.0:
-    resolution: {integrity: sha512-7t+mHi6RYxzhXVyL9vbOSrrCqrHywb+2Qdiv26AxFya6H3vLv0RM3XC0yVzUFuX4iVkkzzYW+sCsswZhVAlfAA==}
+  types-mediawiki@2.2.0:
+    resolution: {integrity: sha512-bWAm4XM8duShl3oV8uXOuGtylUXNY6ZJz9Tpxwsl6e1/1QdE39LQQtk1rZTO1s/0G7THJs58dC42jJgdTfCIaQ==}
     peerDependencies:
       vue: 3.2.23 || 3.2.37 || 3.3.9 || 3.4.27 || 3.5.13
     peerDependenciesMeta:
@@ -3628,15 +3628,15 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  types-mediawiki-api@2.1.0: {}
+  types-mediawiki-api@2.2.0: {}
 
   types-mediawiki-response@1.1.1: {}
 
-  types-mediawiki@2.1.0:
+  types-mediawiki@2.2.0:
     dependencies:
       '@types/jquery': 3.5.34
       '@types/oojs-ui': 0.46.4
-      types-mediawiki-api: 2.1.0
+      types-mediawiki-api: 2.2.0
 
   typescript@7.0.2:
     optionalDependencies:
