@@ -41,7 +41,7 @@
   },
   "devDependencies": {
     "@saoutax/config": "^0.2.0",
-    "@stylistic/stylelint-plugin": "^5.2.0",
+    "@stylistic/stylelint-plugin": "^5.3.1",
     "@types/jquery": "^4.0.1",
     "@types/node": "^26.6.11",
     "@types/oojs": "^7.0.7",
