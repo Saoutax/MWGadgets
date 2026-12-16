@@ -50,7 +50,7 @@
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "stylelint": "^17.13.0",
+    "stylelint": "^17.16.0",
     "stylelint-config-standard-scss": "^17.0.0",
     "stylelint-scss": "^7.5.0",
     "types-mediawiki": "^2.1.0",
