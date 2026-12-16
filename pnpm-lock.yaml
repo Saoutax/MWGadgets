@@ -12,8 +12,8 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
       ooui-react:
-        specifier: ^1.0.1
-        version: 1.0.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: ^1.1.0
+        version: 1.1.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       preact:
         specifier: ^11.3.0
         version: 11.3.0
@@ -1317,8 +1317,8 @@ packages:
   es-module-lexer@2.3.2:
     resolution: {integrity: sha512-poHGpORABojJJucnV9KbOavETW8lBVnphkW77ER5/BQ5Fz7oXSoCNek7IH3vR5nRjdsEz926ibFYX8KtLQmdyw==}
 
-  es-toolkit@1.52.0:
-    resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
+  es-toolkit@1.54.0:
+    resolution: {integrity: sha512-FJGi3boRWj37yPXkjLxSJnz0NZoDrBZbmWFz1EBu4bi57oeiOubUrucPwm4TEF4z5G4RIfD28utqMrXa/evTNQ==}
 
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
@@ -1627,11 +1627,11 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  ooui-react@1.0.1:
-    resolution: {integrity: sha512-amMr1IuguuYepK8PvMjoNQpaEyI6RijTUpi3OCkPOfQ3cnWS9eDW+iUegZVz15DMj+iU3cEgjbmOeapqiEYBOw==}
+  ooui-react@1.1.0:
+    resolution: {integrity: sha512-wAIgm5R6rvzat/a6ZikhQ5pcmTZ0slZN6ge27becN/hRk1sYgEks5drp6X3ajQBM41CxzMJQgYO5m72xvhIkPw==}
     peerDependencies:
-      react: '>=18.0.0'
-      react-dom: '>=18.0.0'
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
 
   oxc-parser@0.162.0:
     resolution: {integrity: sha512-XPZLahJqf6Jx/smzvY9OWJE8V2ITTmFMhDfE9KGCkl+k5fbZ3Yu9KXxTaxKBGYYc7Qs+LgQPL22rcw9SwI3Drg==}
@@ -2909,7 +2909,7 @@ snapshots:
 
   es-module-lexer@2.3.2: {}
 
-  es-toolkit@1.52.0: {}
+  es-toolkit@1.54.0: {}
 
   esbuild@0.28.2:
     optionalDependencies:
@@ -3170,10 +3170,10 @@ snapshots:
 
   obug@3.0.0: {}
 
-  ooui-react@1.0.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
+  ooui-react@1.1.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0):
     dependencies:
       clsx: 2.1.1
-      es-toolkit: 1.52.0
+      es-toolkit: 1.54.0
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
 
